@@ -1,8 +1,7 @@
 {
     "home": {
-        "title": "Discover the variety of our",
-        "subtitle": "Products",
-        "textButton": "Conoce más"
+        "title": "Our products",
+        "textButton": "Learn more"
     },
     "brands": [
         {
@@ -512,7 +511,7 @@
                 {
                     "id": "cappy-explosion-de-queso",
                     "slug": "cappy-explosion-de-queso",
-                    "title": "Cappy Explosion de Queso",
+                    "title": "Cappy Explosión de Queso",
                     "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cappy_Gordito_Queso.webp",
                     "imageMobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cappy_Gordito_Queso.webp"
                 },
