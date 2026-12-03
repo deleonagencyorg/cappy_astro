@@ -1,23 +1,13 @@
 ---
 // src/views/Products/Detail/index.astro
-import { t } from '../../../i18n/i18n';
-import type { Locale } from '../../../i18n/i18n';
 import './styles.css';
 import ProductsCarousel from '../../../components/common/ProductsCarousel/index.astro';
 import LazyImage from '../../../components/common/LazyImage.astro';
+import { tOptional, type Locale } from '../../../i18n/i18n';
 
-
-// Interfaces locales
 interface ProductSize {
   value: string;
   image: string;
-}
-
-interface Stockist {
-  id: string;
-  name: string;
-  icon: string;
-  link: string;
 }
 
 interface Product {
@@ -32,38 +22,26 @@ interface Product {
   sizes: ProductSize[];
   description?: string;
   short_description?: string;
-  presentaciones?: Array<{
-    value: string;
-    icono: string;
-  }>;
-  // relatedProducts es opcional ya que no existe en la estructura actual
   relatedProducts?: string[];
   weight?: string[];
+  crunchImage?: string;
 }
 
-const { currentLang, productId, product: suppliedProduct, allProducts: suppliedProducts } = Astro.props;
+const {
+  currentLang,
+  productId,
+  product: suppliedProduct,
+  allProducts: suppliedProducts,
+} = Astro.props;
 
-// Obtener datos desde traducciones
-const productsAssets = t('home', { namespace: 'products', locale: currentLang }) || {};
-
-const stockists = t('stockist', { namespace: 'products', locale: currentLang as Locale }) || [];
 const product = suppliedProduct;
-const detailPage = t('detailPage', { namespace: 'products', locale: currentLang as Locale }) || {};
-const brandsAssets = t('', { namespace: 'brands', locale: currentLang }) || {};
-const brandsList = brandsAssets.brands || [];
-const zibasBrand = brandsList.find((brand: any) => brand.id === 'cappy');
-const zibasProducts = (zibasBrand?.products || []).filter((product: any) => product.id !== productId);
+const locale = currentLang as Locale;
+const text = (key: string) => String(tOptional<string>(key, '', { locale }) || '').trim();
 
-function hashStringToInt(value: string) {
-  return Array.from(value || '').reduce((acc, ch) => ((acc * 31) + ch.charCodeAt(0)) >>> 0, 0);
-}
-
-// Si el producto no existe, lanzar error
 if (!product || Object.keys(product).length === 0) {
   throw new Error(`Product '${productId}' was not found for locale '${currentLang}'`);
 }
 
-// Asegurar que todas las propiedades necesarias existan
 const safeProduct: Product = {
   id: product.id || '',
   name: product.name || '',
@@ -76,25 +54,32 @@ const safeProduct: Product = {
   available: product.available || '',
   description: product.description || '',
   weight: Array.isArray(product.weight) ? product.weight : [],
+  crunchImage: product.crunchImage || '',
 };
 
-// Nutrition data: prefer per-item override, fallback to generic detailPage
-const nutrition = (product as any)?.nutrition || (detailPage as any)?.nutrition || null;
 
-const brandChipImages = [
-  (zibasBrand as any)?.imageChip1,
-  (zibasBrand as any)?.imageChip2,
-  (zibasBrand as any)?.imageChip3,
-  (zibasBrand as any)?.imageChip4,
-].filter(Boolean) as string[];
+const presentationsTitle = text('products.detail.presentationsTitle');
+const presentationsNote = text('products.detail.presentationsNote');
+const crunchTitle = text('products.detail.crunchTitle');
+const crunchDescription = text('products.detail.crunchDescription');
+const flavorsTitle = text('products.detail.flavorsTitle');
+const doubtsTitle = text('products.detail.doubtsTitle');
+const doubtsDescription = text('products.detail.doubtsDescription');
+const doubtsButtonText = text('products.detail.doubtsButtonText');
+const doubtsImage = text('products.detail.doubtsImage');
+const crunchImage = String(safeProduct.crunchImage || '').trim();
+const showCrunch = Boolean(crunchTitle || crunchDescription || crunchImage);
+const showDoubts = Boolean(doubtsTitle || doubtsDescription || doubtsButtonText || doubtsImage);
 
-const chipImage =
-  (product as any)?.chip_image ||
-  (brandChipImages.length
-    ? brandChipImages[hashStringToInt(safeProduct.id) % brandChipImages.length]
-    : '') ||
-  (detailPage as any)?.crunch?.image ||
-  safeProduct.image;
+
+const rawNutrition = (product as any)?.nutrition ?? null;
+const nutrition =
+  rawNutrition &&
+  (String(rawNutrition.title || '').trim() ||
+    String(rawNutrition.serving || '').trim() ||
+    (Array.isArray(rawNutrition.rows) && rawNutrition.rows.length > 0))
+    ? rawNutrition
+    : null;
 
 // Obtener todos los productos como un array
 const productsData = suppliedProducts ?? [];
@@ -109,7 +94,6 @@ if (allProductsArray.length > 1) {
 
 ---
   <main class="bg-primary w-full flex flex-col items-center justify-center mt-0"> 
-{safeProduct.background_color && (
   <article
     id="product-detail"
     class="product-detail bg-yellow pt-8 pb-10 md:pt-12 md:pb-14"
@@ -126,12 +110,16 @@ if (allProductsArray.length > 1) {
           </p>
 
           <div class="mt-8 sm:mt-10">
-            <h2 class="pd-anim pd-anim-left pd-delay-3 text-blue font-title italic font-extrabold text-xl sm:text-2xl md:text-3xl">
-              {detailPage?.presentationsTitle}
-            </h2>
-            <p class="pd-anim pd-anim-left pd-delay-4 mt-2 sm:mt-3 text-blue font-text italic font-medium text-sm sm:text-base md:text-lg">
-              {detailPage?.presentationsNote}
-            </p>
+            {presentationsTitle && (
+              <h2 class="pd-anim pd-anim-left pd-delay-3 text-blue font-title italic font-extrabold text-xl sm:text-2xl md:text-3xl">
+                {presentationsTitle}
+              </h2>
+            )}
+            {presentationsNote && (
+              <p class="pd-anim pd-anim-left pd-delay-4 mt-2 sm:mt-3 text-blue font-text italic font-medium text-sm sm:text-base md:text-lg">
+                {presentationsNote}
+              </p>
+            )}
 
             {safeProduct.weight && safeProduct.weight.length > 0 && (
               <div class="pd-anim pd-anim-left pd-delay-5 mt-4 sm:mt-5 flex flex-wrap gap-2 sm:gap-3">
@@ -197,11 +185,10 @@ if (allProductsArray.length > 1) {
       </div>
     </div>
   </article>
-)}
 
 
 
-{detailPage?.crunch && (
+{showCrunch && (
   <section class="w-full bg-yellow py-10 md:py-14">
     <div class="container mx-auto px-4">
       <div class="pd-anim relative rounded-[28px] bg-blue overflow-hidden p-6 sm:p-8 md:p-10">
@@ -213,51 +200,57 @@ if (allProductsArray.length > 1) {
         )}
         <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <div>
-          <h2
-            class="font-title italic font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[0.95]"
-            style={{ color: (product as any)?.text_color || '#FFFFFF' }}
-          >
-            {detailPage.crunch.title}
-          </h2>
-          <p
-            class="mt-3 sm:mt-4 font-text italic font-medium text-sm sm:text-base md:text-lg max-w-xl"
-            style={{ color: (product as any)?.text_color || '#FFFFFF' }}
-          >
-            {detailPage.crunch.description}
-          </p>
+          {crunchTitle && (
+            <h2
+              class="font-title italic font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[0.95]"
+              style={{ color: (product as any)?.text_color || '#FFFFFF' }}
+            >
+              {crunchTitle}
+            </h2>
+          )}
+          {crunchDescription && (
+            <p
+              class="mt-3 sm:mt-4 font-text italic font-medium text-sm sm:text-base md:text-lg max-w-xl"
+              style={{ color: (product as any)?.text_color || '#FFFFFF' }}
+            >
+              {crunchDescription}
+            </p>
+          )}
         </div>
-        <div class="flex justify-center md:justify-end">
-          <div
-            class="crunch-chip-cluster relative w-[280px] h-[190px] sm:w-[320px] sm:h-[210px] md:w-[380px] md:h-[240px]"
-            data-animate="bounce"
-            data-animate-delay="120"
-          >
-            <div class="crunch-chip crunch-chip--left" style="--chip-rotate: -24deg;">
-              <LazyImage
-                src={(product as any)?.crunch?.image || detailPage.crunch.image}
-                alt={detailPage.crunch.title}
-                class="w-full h-full object-contain"
-                loading="lazy"
-              />
-            </div>
-            <div class="crunch-chip crunch-chip--center" style="--chip-rotate: 6deg;">
-              <LazyImage
-                src={(product as any)?.crunch?.image || detailPage.crunch.image}
-                alt={detailPage.crunch.title}
-                class="w-full h-full object-contain"
-                loading="lazy"
-              />
-            </div>
-            <div class="crunch-chip crunch-chip--right" style="--chip-rotate: 20deg;">
-              <LazyImage
-                src={(product as any)?.crunch?.image || detailPage.crunch.image}
-                alt={detailPage.crunch.title}
-                class="w-full h-full object-contain"
-                loading="lazy"
-              />
+        {crunchImage && (
+          <div class="flex justify-center md:justify-end">
+            <div
+              class="crunch-chip-cluster relative w-[280px] h-[190px] sm:w-[320px] sm:h-[210px] md:w-[380px] md:h-[240px]"
+              data-animate="bounce"
+              data-animate-delay="120"
+            >
+              <div class="crunch-chip crunch-chip--left" style="--chip-rotate: -24deg;">
+                <LazyImage
+                  src={crunchImage}
+                  alt={crunchTitle}
+                  class="w-full h-full object-contain"
+                  loading="lazy"
+                />
+              </div>
+              <div class="crunch-chip crunch-chip--center" style="--chip-rotate: 6deg;">
+                <LazyImage
+                  src={crunchImage}
+                  alt={crunchTitle}
+                  class="w-full h-full object-contain"
+                  loading="lazy"
+                />
+              </div>
+              <div class="crunch-chip crunch-chip--right" style="--chip-rotate: 20deg;">
+                <LazyImage
+                  src={crunchImage}
+                  alt={crunchTitle}
+                  class="w-full h-full object-contain"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
         </div>
       </div>
     </div>
@@ -268,9 +261,11 @@ if (allProductsArray.length > 1) {
   <section class="w-full bg-yellow pb-10 md:pb-14">
     <div class="container mx-auto px-4">
       <div class="flex mb-6 md:mb-8">
-        <h2 class="pd-anim text-blue font-title italic font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[0.95]">
-          {detailPage?.flavorsTitle}
-        </h2>
+        {flavorsTitle && (
+          <h2 class="pd-anim text-blue font-title italic font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[0.95]">
+            {flavorsTitle}
+          </h2>
+        )}
       </div>
       <div class="pl-0 pr-0">
         <ProductsCarousel
@@ -294,32 +289,40 @@ if (allProductsArray.length > 1) {
   </section>
 )}
 
-{detailPage?.doubts && (
+{showDoubts && (
   <section class="w-full bg-yellow pb-16 md:pb-20">
     <div class="container mx-auto px-4">
       <div class="pd-anim rounded-[28px] bg-red p-6 sm:p-8 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center overflow-hidden">
         <div>
-          <h2 class="text-white font-title italic font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[0.95]">
-            {detailPage.doubts.title}
-          </h2>
-          <p class="mt-3 sm:mt-4 text-white/95 font-text italic font-medium text-sm sm:text-base md:text-lg max-w-xl">
-            {detailPage.doubts.description}
-          </p>
-          <a
-            href={`/${currentLang}/${currentLang === 'es' ? 'contacto' : 'contact'}`}
-            class="inline-flex mt-6 items-center justify-center rounded-full bg-white text-red font-title italic font-extrabold px-7 py-3"
-          >
-            {detailPage.doubts.buttonText}
-          </a>
+          {doubtsTitle && (
+            <h2 class="text-white font-title italic font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[0.95]">
+              {doubtsTitle}
+            </h2>
+          )}
+          {doubtsDescription && (
+            <p class="mt-3 sm:mt-4 text-white/95 font-text italic font-medium text-sm sm:text-base md:text-lg max-w-xl">
+              {doubtsDescription}
+            </p>
+          )}
+          {doubtsButtonText && (
+            <a
+              href={`/${currentLang}/${currentLang === 'es' ? 'contacto' : 'contact'}`}
+              class="inline-flex mt-6 items-center justify-center rounded-full bg-white text-red font-title italic font-extrabold px-7 py-3"
+            >
+              {doubtsButtonText}
+            </a>
+          )}
         </div>
-        <div class="flex justify-center md:justify-end">
-          <LazyImage
-            src={detailPage.doubts.image}
-            alt={detailPage.doubts.title}
-            class="w-full max-w-[360px] sm:max-w-[420px] h-auto object-contain"
-            loading="lazy"
-          />
-        </div>
+        {doubtsImage && (
+          <div class="flex justify-center md:justify-end">
+            <LazyImage
+              src={doubtsImage}
+              alt={doubtsTitle}
+              class="w-full max-w-[360px] sm:max-w-[420px] h-auto object-contain"
+              loading="lazy"
+            />
+          </div>
+        )}
       </div>
     </div>
   </section>

@@ -1,6 +1,5 @@
 ---
-import { t, type Locale } from '../../i18n/i18n';
-import { logos } from '../../config/assets';
+import type { Locale } from '../../i18n/i18n';
 import { getCmsModal } from '../../services/api/content';
 
 export interface Props {
@@ -9,8 +8,10 @@ export interface Props {
 
 const { currentLang } = Astro.props;
 const cappyModal = await getCmsModal('quien-es-cappy', currentLang);
+const cappyImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/Gemini_Generated-leon.webp';
 ---
 
+{cappyModal && (
 <!-- Modal con z-index máximo, completamente fuera del flujo del header -->
 <div 
   id="cappyInfoModal" 
@@ -40,7 +41,7 @@ const cappyModal = await getCmsModal('quien-es-cappy', currentLang);
       <button 
         type="button" 
         class="cappy-info-modal-close absolute top-4 right-4 z-10 text-black hover:text-secondary transition-colors p-2 rounded-full hover:bg-black/10"
-        aria-label={cappyModal?.closeLabel || 'Close'}
+        aria-label={cappyModal.closeLabel}
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -52,8 +53,8 @@ const cappyModal = await getCmsModal('quien-es-cappy', currentLang);
         <!-- Columna izquierda: Imagen -->
         <div class="flex justify-center p-6 md:p-10">
           <img
-            src={cappyModal?.image}
-            alt={cappyModal?.imageAlt || logos.principal.alt}
+            src={cappyImageUrl}
+            alt={cappyModal.imageAlt}
             class="w-40 md:w-72 h-auto"
             loading="eager"
           />
@@ -65,20 +66,17 @@ const cappyModal = await getCmsModal('quien-es-cappy', currentLang);
             id="cappyModalTitle"
             class="font-title text-secondary text-4xl md:text-5xl leading-tight mb-4"
           >
-            {cappyModal?.title}
+            {cappyModal.title}
           </h2>
           <div class="space-y-4 text-black text-sm md:text-base font-sans">
-            {Array.isArray(cappyModal?.paragraphs) ? (
-              cappyModal.paragraphs.map((p: string) => <p>{p}</p>)
-            ) : (
-              <p>{cappyModal?.description}</p>
-            )}
+            {cappyModal.paragraphs.map((p: string) => <p>{p}</p>)}
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+)}
 
 <script is:inline>
   (function() {

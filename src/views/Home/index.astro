@@ -17,9 +17,7 @@ import BlogCard from '../../components/blog/BlogCard.astro';
 import './styles.css';
 
 // i18n and Data Imports
-import { t, tOptional, getLocale } from '../../i18n/i18n';
-import { InstagramEmbed } from 'react-social-media-embed';
-import { tr } from 'framer-motion/m';
+import { tOptional, getLocale } from '../../i18n/i18n';
 import { getCmsProducts, cmsBannerSlides, mediaUrl } from '../../services/api/content';
 
 
@@ -32,12 +30,9 @@ const { loading = false, homePage = null } = Astro.props;
 
 // Language and Data Setup
 const currentLang = getLocale();
-const recipesAssets = t('', { namespace: 'recipes', locale: currentLang }) || {};
-const galleryAssets = t('', { namespace: 'gallery', locale: currentLang }) || {};
-const aboutAssets = t('', { namespace: 'aboutus', locale: currentLang }) || {};
-const brandsAssets = t('', { namespace: 'brands', locale: currentLang }) || {};
-const brandsList = brandsAssets.brands || [];
-const cappyBrand = brandsList.find((brand: any) => brand.id === 'cappy');
+// CMS site-texts: Página de inicio → Sección de productos (sin fallback a brands.json)
+const productsSectionTitle = tOptional<string>('home.products.title', '', { locale: currentLang });
+const productsSectionSubtitle = tOptional<string>('home.products.subtitle', '', { locale: currentLang });
 const cmsProducts = await getCmsProducts(currentLang);
 const products = (cmsProducts ?? []).map((product) => ({
   ...product,
@@ -52,9 +47,9 @@ const products = (cmsProducts ?? []).map((product) => ({
 }));
 const cappyProducts = products;
 const games = tOptional<any[]>('games', [], { locale: currentLang });
-const hasBackToSchool = Object.keys(tOptional<Record<string, unknown>>('home.back_to_school', {}, { locale: currentLang })).length > 0;
 
-const homeSlides = cmsBannerSlides(homePage);
+const cmsSlides = cmsBannerSlides(homePage);
+const homeSlides = cmsSlides;
 
 ---
 
@@ -84,14 +79,14 @@ const homeSlides = cmsBannerSlides(homePage);
           <div class="grid grid-cols-1 md:grid-cols-[30%_70%] gap-8 md:gap-16 items-center">
             {/* Columna de textos */}
             <div class="space-y-4 md:space-y-6">
-              {brandsAssets.home?.title && (
+              {productsSectionTitle && (
                 <h2 class="text-4xl md:text-5xl lg:text-6xl font-black leading-tight text-blue">
-                  {brandsAssets.home?.title}
+                  {productsSectionTitle}
                 </h2>
               )}
-              {brandsAssets.home?.subtitle && (
+              {productsSectionSubtitle && (
                 <h3 class="text-2xl md:text-3xl font-bold text-blue">
-                  {brandsAssets.home?.subtitle}
+                  {productsSectionSubtitle}
                 </h3>
               )}
               <div class="pt-2">
@@ -124,11 +119,12 @@ const homeSlides = cmsBannerSlides(homePage);
     )}
 
     <!-- Sección de Juegos -->
+    {games.length > 0 && (
     <div data-animate="bounce" data-animate-delay="220">
       <GamesSection 
         games={games}
-        titleImage={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/logo_caapy_new.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/logo_caapy_new.webp'}
         howToPlay={{
+          // howToPlay / ctaText: hardcode pre-CMS (el CMS games no trae pasos ni CTA label).
           title: currentLang === 'es' ? '¿Cómo participar?' : 'How to participate?',
           steps: currentLang === 'es' 
             ? [
@@ -143,9 +139,9 @@ const homeSlides = cmsBannerSlides(homePage);
               ]
         }}
         ctaText={currentLang === 'es' ? 'Jugar ahora mismo' : 'Play now'}
-        ctaUrl={`/${currentLang}/${currentLang === 'es' ? 'juegos' : 'games'}`}
       />
     </div>
+    )}
     <!-- Sección de Video a Pantalla Completa -->
     <div data-animate="bounce" data-animate-delay="300">
       <FullWidthVideoSection />

@@ -22,8 +22,10 @@ interface Props {
     banner?: string;
     content: string;
     image: string;
+    imageMobile?: string;
     videos?: string[];
     gallery?: string[];
+    galleryMobile?: string[];
     author: string;
     published_date: string;
   };
@@ -35,6 +37,7 @@ interface Props {
     summary: string;
     preview?: string;
     image: string;
+    imageMobile?: string;
     published_date: string;
   }>;
   isLoading?: boolean;
@@ -67,43 +70,35 @@ interface MediaItem {
   thumb: string;
 }
 
-const mediaItems: MediaItem[] = [];
-
-if (blogPost.image) {
-  mediaItems.push({
-    type: 'image',
-    src: blogPost.image,
-    url: undefined,
-    youtubeId: null,
-    thumb: blogPost.image
-  });
-}
-
-for (const v of videos) {
-  const ytId = getYoutubeId(v.trim());
-  const thumb = ytId
-    ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`
-    : "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy_Banner-diversion.webp";
-
-  mediaItems.push({
+const videoItems: MediaItem[] = videos.map((video) => {
+  const ytId = getYoutubeId(video.trim());
+  return {
     type: 'video',
-    url: v,
+    url: video,
     src: undefined,
     youtubeId: ytId,
-    thumb
-  });
+    thumb: ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : '',
+  };
+});
+
+function imageItems(urls: string[]): MediaItem[] {
+  return urls.filter(Boolean).map((src) => ({
+    type: 'image',
+    src,
+    url: undefined,
+    youtubeId: null,
+    thumb: src,
+  }));
 }
-for (const image of blogPost.gallery || []) {
-  if (image && image !== blogPost.image) {
-    mediaItems.push({
-      type: 'image',
-      src: image,
-      url: undefined,
-      youtubeId: null,
-      thumb: image,
-    });
-  }
-}
+
+const desktopUrls = blogPost.gallery?.length ? blogPost.gallery : [blogPost.image].filter(Boolean);
+const mobileUrls = blogPost.galleryMobile?.length
+  ? blogPost.galleryMobile
+  : blogPost.gallery?.length
+    ? blogPost.gallery
+    : [blogPost.imageMobile || blogPost.image].filter(Boolean);
+const desktopMedia = [...imageItems(desktopUrls), ...videoItems];
+const mobileMedia = [...imageItems(mobileUrls), ...videoItems];
 
 const blogDetailClasses = {
   h2: 'font-title text-2xl md:text-3xl font-bold text-blue mt-10 mb-4',
@@ -161,9 +156,14 @@ const showBlogContent = hasVisibleBlogContent(blogContentHtml);
         </div>
 
         {/* Media Carousel*/}
-        {mediaItems.length > 0 && (
+        {(desktopMedia.length > 0 || mobileMedia.length > 0) && (
           <div class="max-w-6xl mx-auto mb-8">
-            <MediaCarousel items={mediaItems} aspectRatio="16/9" />
+            <div class="md:hidden">
+              <MediaCarousel items={mobileMedia} aspectRatio="16/9" />
+            </div>
+            <div class="hidden md:block">
+              <MediaCarousel items={desktopMedia} aspectRatio="16/9" />
+            </div>
           </div>
         )}
 
@@ -202,6 +202,7 @@ const showBlogContent = hasVisibleBlogContent(blogContentHtml);
               {suggestedPosts.map((post) => (
                 <BlogCard
                   image={post.preview}
+                  imageMobile={post.imageMobile}
                   title={post.title}
                   id={post.id}
                   slug={post.slug || post.id}

@@ -54,20 +54,24 @@ const closeMenuLabel = navigation?.closeMenuLabel || '';
           <div class="flex items-center justify-center text-black">
             {item.submenu ? (
               <>
-                <a href="#" class="menu-parent block text-xl font-title font-medium hover:opacity-80 transition-colors py-2">
+                {item.href ? (
+                <a href={item.href} class="menu-parent block text-xl font-title font-medium hover:opacity-80 transition-colors py-2">
                   {item.text}
                 </a>
+                ) : (
+                <span class="menu-parent block text-xl font-title font-medium py-2">{item.text}</span>
+                )}
                 <button class="menu-toggle px-2 py-1 text-black hover:opacity-80 ml-1">
                   <svg class="w-5 h-5 chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </button>
               </>
-            ) : (
+            ) : item.href ? (
               <a href={item.href} class="block text-xl font-title font-medium hover:opacity-80 transition-colors py-2">
                 {item.text}
               </a>
-            )}
+            ) : null}
           </div>
           {item.submenu && (
             <div class="submenu-container hidden mt-1 space-y-1 pl-4 text-center">

@@ -1,6 +1,6 @@
 ---
 // src/components/common/Footer/index.astro
-import { t, type Locale } from '../../../i18n/i18n';
+import type { Locale } from '../../../i18n/i18n';
 import './styles.css';
 import Skeleton from './Skeleton.astro';
 import LazyImage from '../LazyImage.astro';
@@ -21,13 +21,13 @@ const [cmsMenuItems, cmsSocialMedia, cmsFooter] = await Promise.all([
 const menuItems = cmsMenuItems ?? [];
 const socialMedia = cmsSocialMedia ?? [];
 
+
 const headline = cmsFooter?.mainText || '';
+const sitemapTitle = cmsFooter?.description || '';
 const copyright = (cmsFooter?.copyright || '').replace('{year}', String(new Date().getFullYear()));
 
-// Imagen del león (mock). Si deseas otra URL, dime y la cambio.
-const lionImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy leon41.webp';
 
-const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
+const lionImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy leon41.webp';
 ---
 
 {loading ? (
@@ -39,22 +39,33 @@ const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <!-- Content (first on mobile) -->
           <div class="order-1 md:order-2">
-            <h3 class="font-title text-4xl md:text-6xl font-bold text-blue leading-tight">
-              {headline}
-            </h3>
+            {headline && (
+              <h3 class="font-title text-4xl md:text-6xl font-bold text-blue leading-tight">
+                {headline}
+              </h3>
+            )}
 
+            {(sitemapTitle || menuItems.length > 0) && (
             <div class="mt-10">
-              <h4 class="font-title text-2xl font-bold text-blue mb-4">{sitemapTitle}</h4>
+              {sitemapTitle && (
+                <h4 class="font-title text-2xl font-bold text-blue mb-4">{sitemapTitle}</h4>
+              )}
               <div class="grid grid-cols-2 gap-x-8 gap-y-2">
                 {menuItems.map((item: any) => (
+                  item.href ? (
                   <a href={item.href} class="font-sans text-base hover:text-blue transition-colors">
                     {item.text}
                   </a>
+                  ) : (
+                  <span class="font-sans text-base">{item.text}</span>
+                  )
                 ))}
               </div>
             </div>
+            )}
 
             <!-- Social Media Icons -->
+            {socialMedia.length > 0 && (
             <div class="mt-8 flex items-center justify-center md:justify-start gap-4">
               {socialMedia.map((sm: any) => (
                 <a 
@@ -79,10 +90,13 @@ const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
                 </a>
               ))}
             </div>
+            )}
 
+            {copyright && (
             <div class="mt-10 text-center md:text-left font-sans text-sm text-black/80">
               {copyright}
             </div>
+            )}
           </div>
 
           <!-- Lion image (last on mobile) -->

@@ -2,6 +2,7 @@
 import { resolveStaticPath } from '../../utils/staticPaths';
 // src/pages/[lang]/[pageSlug].astro
 import { routesConfig, findRouteBySlug } from '../../config/routes';
+import { getCmsRecipes } from '../../services/api/content';
 import { setLocale, t, type Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
 import RecipeDetail from '../../views/Recipes/Detail/index.astro';
@@ -73,7 +74,7 @@ if (urlParts.length === 3) {
     
     try {
       // Cargar datos de recetas directamente
-      const allRecipes = t('items', { namespace: 'recipes', locale: langCode as Locale }) || [];
+      const allRecipes = (await getCmsRecipes(langCode)) ?? [];
       console.log(`Total de recetas cargadas: ${allRecipes.length}`);
       console.log('IDs de recetas disponibles:', allRecipes.map((r: any) => r.id));
       
@@ -153,7 +154,7 @@ if (!isRecipeDetail) {
     return Astro.redirect(`/${lang}/404`);
   }
 console.log('Buscando:', targetModulePath);
-  pageTitle = cmsPage?.metaTitle || cmsPage?.title || pageSlug.charAt(0).toUpperCase() + pageSlug.slice(1).replace(/-/g, ' ');
+  pageTitle = cmsPage?.metaTitle || cmsPage?.title || '';
   pageDescription = cmsPage?.metaDescription || cmsPage?.excerpt || '';
 
   // Canonical URL (normalized with trailing slash)

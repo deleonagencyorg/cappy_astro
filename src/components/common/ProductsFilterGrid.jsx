@@ -20,9 +20,9 @@ export default function ProductsFilterGrid({
   }, [products]);
 
   const categoryKeys = useMemo(() => {
-    const keys = Object.keys(categories || {});
-    if (!keys.includes('all')) return ['all', ...keys];
-    return keys;
+    return Object.entries(categories || {})
+      .filter(([, label]) => typeof label === 'string' && label.trim())
+      .map(([key]) => key);
   }, [categories]);
 
   const filteredProducts = useMemo(() => {
@@ -37,7 +37,8 @@ export default function ProductsFilterGrid({
       <div className="w-full overflow-x-auto pb-2">
         <div className="inline-flex gap-3 min-w-max">
           {categoryKeys.map((key) => {
-            const label = categories?.[key] ?? key;
+            const label = categories?.[key];
+            if (!label) return null;
             const isActive = key === activeCategory;
 
             return (

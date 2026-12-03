@@ -18,6 +18,8 @@ export async function getStaticPaths() {
         summary: item.excerpt || item.subtitle || '',
         preview: item.image || '',
         image: mediaUrl(item.image),
+        imageMobile: mediaUrl(item.imageMobile) || mediaUrl(item.image),
+        galleryMobile: item.galleryMobile || [],
         content: item.content || '',
         author: item.author || '',
         published_date: item.publishedAt || item.createdAt || '',

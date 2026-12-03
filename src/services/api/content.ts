@@ -82,6 +82,7 @@ export interface CmsProduct {
   description?: string;
   available?: string;
   backgroundImage?: string;
+  crunchImage?: string;
   isNew?: boolean;
   nameDescription?: string;
   secondColorButton?: string;
@@ -137,6 +138,7 @@ export interface CmsNews {
   image?: string;
   imageMobile?: string;
   gallery?: string[];
+  galleryMobile?: string[];
   content?: string;
   excerpt?: string;
   category?: string;
@@ -342,11 +344,16 @@ export function mediaUrl(value?: string | CmsMedia | null): string {
 }
 
 function brandScoped(locale: string, extra: CmsQueryParams = {}): CmsQueryParams {
-  return brandFilter({ languageCode: locale, ...siteFilter(extra) });
+  return brandFilter(siteParams(locale, extra));
 }
 
 export function getCmsProducts(locale = 'es'): Promise<CmsProduct[] | null> {
-  return getCollection<CmsProduct>('v1/products', brandScoped(locale), 'products');
+  try {
+    return getCollection<CmsProduct>('v1/products', brandScoped(locale), 'products');
+  } catch (error) {
+    reportFailure('products', error);
+    return Promise.resolve(null);
+  }
 }
 
 export async function getCmsProductCategories(locale = 'es'): Promise<Record<string, string> | null> {
@@ -362,16 +369,36 @@ export async function getCmsProductCategories(locale = 'es'): Promise<Record<str
   return Object.fromEntries(sortCmsOrder(items).map((item) => [item.key || item.slug || item.id, item.label]));
 }
 
-export function getCmsRecipes(locale = 'es'): Promise<CmsRecipe[] | null> {
-  return getCollection<CmsRecipe>('v1/recipes', brandScoped(locale), 'recipes');
+export async function getCmsRecipes(locale = 'es'): Promise<CmsRecipe[] | null> {
+  try {
+    const items = await getCollection<CmsRecipe>('v1/recipes', brandScoped(locale), 'recipes');
+    return items?.map((item) => {
+      const preparation_time = item.preparation_time ?? item.preparationTime;
+      return {
+        ...item,
+        id: item.slug || item.id,
+        preparation_time,
+        ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
+        instructions: Array.isArray(item.instructions) ? item.instructions : [],
+      };
+    }) ?? null;
+  } catch (error) {
+    reportFailure('recipes', error);
+    return null;
+  }
 }
 
 export function getCmsNews(locale = 'es'): Promise<CmsNews[] | null> {
-  return getCollection<CmsNews>(
-    'v1/news',
-    siteFilter({ languageCode: locale, isPublished: true }),
-    'news'
-  ).then((items) => items?.filter((item) => item.isPublished !== false) ?? items);
+  let params: CmsQueryParams;
+  try {
+    params = siteParams(locale, { isPublished: true });
+  } catch (error) {
+    reportFailure('news', error);
+    return Promise.resolve(null);
+  }
+  return getCollection<CmsNews>('v1/news', params, 'news').then(
+    (items) => items?.filter((item) => item.isPublished !== false) ?? items,
+  );
 }
 
 export function getCmsPages(locale = 'es'): Promise<CmsPage[] | null> {
@@ -471,18 +498,14 @@ export async function getCmsContact(locale = 'es'): Promise<CmsContact | null> {
 }
 
 export async function getCmsTopMessages(locale = 'es'): Promise<Array<{ title: string; link?: string }> | null> {
-  const brands = await getCmsBrands();
-  const brand = brands?.find((item) => item.slug.toLowerCase() === cmsConfig.brandSlug.toLowerCase());
-  if (!brand) {
-    if (brands) reportFailure('top messages', new Error(`CMS brand "${cmsConfig.brandSlug}" was not found.`));
+  let params: CmsQueryParams;
+  try {
+    params = siteParams(locale);
+  } catch (error) {
+    reportFailure('top messages', error);
     return null;
   }
-  const items = await getCollection<CmsTopMessage>(
-    'v1/top-messages',
-    { brandId: brand.id, languageCode: locale },
-    'top messages',
-    1
-  );
+  const items = await getCollection<CmsTopMessage>('v1/top-messages', params, 'top messages', 1);
   if (!items?.length) return null;
   return sortCmsOrder(items)
     .filter((item) => item.isActive !== false && item.is_active !== false)
@@ -533,11 +556,52 @@ export function sortCmsOrder<T extends { order?: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+export type CmsHeroBanner = {
+  backgroundImage: string;
+  backgroundImageMobile: string;
+  image: string;
+  imageMobile: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  buttonText: string;
+  buttonUrl: string;
+};
+
+/** First HTML page-banner shaped for HeroBanner (Pages → banner type HTML). */
+export function cmsPageHeroBanner(page: CmsPage | null): CmsHeroBanner | null {
+  const htmlSlide = cmsBannerSlides(page).find((slide) => slide.type === 'html' && slide.html);
+  const html = htmlSlide?.html;
+  if (!html) return null;
+  if (
+    !html.backgroundImage &&
+    !html.image &&
+    !html.title &&
+    !html.subtitle &&
+    !html.description &&
+    !html.buttonText
+  ) {
+    return null;
+  }
+  return {
+    backgroundImage: html.backgroundImage || '',
+    backgroundImageMobile: html.backgroundImageMobile || html.backgroundImage || '',
+    image: html.image || '',
+    imageMobile: html.imageMobile || html.image || '',
+    title: html.title || '',
+    subtitle: html.subtitle || '',
+    description: html.description || '',
+    buttonText: html.buttonText || '',
+    buttonUrl: html.buttonUrl || '',
+  };
+}
+
 export function cmsBannerSlides(page: CmsPage | null): Array<Record<string, any>> {
   const slides: Array<Record<string, any>> = [];
   for (const banner of sortCmsOrder(page?.banners ?? [])) {
     const html = banner.html;
-    if (html && (mediaUrl(html.image) || mediaUrl(html.backgroundImage))) {
+    const isHtmlBanner = banner.type === 'html' || Boolean(html);
+    if (isHtmlBanner && html) {
       slides.push({
         type: 'html',
         html: {
@@ -605,10 +669,11 @@ export async function getCmsMenuItems(locale = 'es'): Promise<CappyMenuItem[] | 
         const nestedAncestors = new Set(ancestors);
         nestedAncestors.add(item.id);
         const children = buildTree(item.id, nestedAncestors);
-        const result: CappyMenuItem = { id: item.id, text: item.label, href: item.href || '#' };
+        const result: CappyMenuItem = { id: item.id, text: item.label, href: item.href || '' };
         if (children.length) result.submenu = children;
         return result;
-      });
+      })
+      .filter((item) => item.href || item.submenu?.length);
   return buildTree(null, new Set());
 }
 
@@ -674,4 +739,139 @@ export async function getCmsModal(slug: string, locale = 'es'): Promise<CappyMod
     title: modal.title || '',
     paragraphs: Array.isArray(modal.paragraphs) ? modal.paragraphs : [],
   };
+}
+
+export interface CmsPromotionsPage {
+  meta?: { title?: string; description?: string };
+  ui?: {
+    sections?: { activeTitle?: string; endedTitle?: string };
+    labels?: {
+      activeBadge?: string;
+      endedBadge?: string;
+      validity?: string;
+      viewPromo?: string;
+    };
+    emptyState?: { title?: string; description?: string };
+    cta?: {
+      title?: string;
+      description?: string;
+      buttonText?: string;
+      buttonUrl?: string;
+      image?: string;
+    };
+  };
+}
+
+export interface CmsPromotionItem {
+  id: string;
+  slug: string;
+  image?: string;
+  description?: string;
+  urls?: string[];
+  termsUrl?: string;
+  startDate?: string;
+  endDate?: string;
+  sortOrder?: number;
+  isPublished?: boolean;
+  detail?: {
+    hero?: Record<string, string>;
+    about?: { title?: string; content?: string[] };
+    steps?: { title?: string; items?: Array<{ title?: string; description?: string }> };
+    prizes?: {
+      title?: string;
+      items?: Array<{ title?: string }>;
+      buttonText?: string;
+      buttonUrl?: string;
+    };
+    terms?: { title?: string; description?: string; buttonText?: string; url?: string };
+    faqs?: { title?: string; items?: Array<{ q?: string; a?: string }> };
+  };
+}
+
+/** Shape used by Promos views */
+export interface CappyPromoItem {
+  id: string;
+  slug: string;
+  imagen: string;
+  descripcion: string;
+  url: string[];
+  terminos_y_condiciones_url: string;
+  fecha_inicio: string;
+  fecha_fin: string;
+  detail?: CmsPromotionItem['detail'];
+}
+
+function mapCmsPromotionToCappy(item: CmsPromotionItem): CappyPromoItem {
+  return {
+    id: item.id,
+    slug: item.slug,
+    imagen: item.image || '',
+    descripcion: item.description || '',
+    url: Array.isArray(item.urls) ? item.urls : [],
+    terminos_y_condiciones_url: item.termsUrl || '',
+    fecha_inicio: item.startDate || '',
+    fecha_fin: item.endDate || '',
+    detail: item.detail,
+  };
+}
+
+export async function getCmsPromotionsPage(locale = 'es'): Promise<CmsPromotionsPage | null> {
+  let params: CmsQueryParams;
+  try {
+    params = siteParams(locale);
+  } catch (error) {
+    reportFailure('promotions page', error);
+    return null;
+  }
+  try {
+    const response = await cmsClient.get<{ data?: CmsPromotionsPage | null }>('v1/promotions/page', params);
+    return response?.data ?? null;
+  } catch (error) {
+    reportFailure('promotions page', error);
+    return null;
+  }
+}
+
+export async function getCmsPromotions(locale = 'es'): Promise<CappyPromoItem[] | null> {
+  let params: CmsQueryParams;
+  try {
+    params = siteParams(locale);
+  } catch (error) {
+    reportFailure('promotions', error);
+    return null;
+  }
+  const items = await getCollection<CmsPromotionItem>('v1/promotions', params, 'promotions');
+  if (!items?.length) return null;
+  return items
+    .filter((item) => item.isPublished !== false && item.slug)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map(mapCmsPromotionToCappy);
+}
+
+export async function getCmsPromotionBySlug(
+  slug: string,
+  locale = 'es'
+): Promise<CappyPromoItem | null> {
+  let params: CmsQueryParams;
+  try {
+    params = siteParams(locale);
+  } catch (error) {
+    reportFailure('promotion by slug', error);
+    return null;
+  }
+  try {
+    const response = await cmsClient.get<CmsPromotionItem | { data?: CmsPromotionItem }>(
+      `v1/promotions/slug/${encodeURIComponent(slug)}`,
+      params
+    );
+    const item =
+      response && typeof response === 'object' && 'slug' in response
+        ? (response as CmsPromotionItem)
+        : (response as { data?: CmsPromotionItem })?.data;
+    if (!item?.slug || item.isPublished === false) return null;
+    return mapCmsPromotionToCappy(item);
+  } catch (error) {
+    reportFailure('promotion by slug', error);
+    return null;
+  }
 }

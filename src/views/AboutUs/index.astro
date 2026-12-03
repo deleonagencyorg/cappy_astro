@@ -2,11 +2,10 @@
 //src/views/AboutUs/index.astro
 import Layout from '../../layouts/MainLayout.astro';
 import { getRouteById } from '../../config/routes';
-import { getCmsPageBySlug } from '../../services/api/content';
-import type { Locale } from '../../i18n/i18n';
+import { getCmsAboutTimeline, getCmsPageBySlug, mediaUrl } from '../../services/api/content';
+import { tOptional, type Locale } from '../../i18n/i18n';
 import type { HeaderColorConfig } from '../../config/headerColors';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
-import { fade } from 'astro:transitions';
 import VideoHero from '../../components/common/VideoHero/VideoHero.astro';
 import LazyImage from '../../components/common/LazyImage.astro';
 
@@ -25,13 +24,17 @@ const aboutPage = aboutSlug ? await getCmsPageBySlug(aboutSlug, currentLang) : n
 const title = aboutPage?.metaTitle || aboutPage?.title || '';
 const metaDescription = aboutPage?.metaDescription || aboutPage?.excerpt || '';
 
-// Importar contenido específico de aboutus.json
-const aboutUsContent = await import(`../../locales/${currentLang}/aboutus.json`);
-const historyTitle = aboutUsContent.title;
-const historySubtitle = aboutUsContent.subtitle;
-const historyIntro = aboutUsContent.intro;
-const historyItems = aboutUsContent.items;
-const historyConclusion = aboutUsContent.conclusion;
+const historyTitle = tOptional<string>('about_us.title', '', { locale: currentLang });
+const historySubtitle = tOptional<string>('about_us.subtitle', '', { locale: currentLang });
+
+const timeline = (await getCmsAboutTimeline(currentLang)) ?? [];
+const historyItems = timeline
+  .filter((item) => item.year && item.text)
+  .map((item) => ({
+    year: item.year,
+    text: item.text,
+    image: mediaUrl(item.image) || item.imageUrl || mediaUrl(item.mobileImage) || item.mobileImageUrl || '',
+  }));
 
 // Video and image URLs for hero section
 const videoUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/YUMMIES_INSTITUCIONAL_1920X1080.webm';
@@ -41,8 +44,12 @@ const fallbackImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAsse
 <Layout title={title} class="bg-brown" description={metaDescription}>
 <div>
  <div class="absolute mx-auto px-4 pt-6 z-10  md:translate-x-20 md:translate-y-20 translate-x-9 translate-y-12" > 
-  <p class="text-white text-center font-title uppercase font-bold text-[3rem]  bg-red  px-6 rounded-full z-10">{historyTitle}</p>
-  <p class="text-white text-center pt-4 font-title uppercase font-bold md:text-[8rem] text-[5rem] z-10 md:mt-[-3rem] mt-[-2rem] text-shadow-xl">{historySubtitle}</p>
+  {historyTitle && (
+    <p class="text-white text-center font-title uppercase font-bold text-[3rem]  bg-red  px-6 rounded-full z-10">{historyTitle}</p>
+  )}
+  {historySubtitle && (
+    <p class="text-white text-center pt-4 font-title uppercase font-bold md:text-[8rem] text-[5rem] z-10 md:mt-[-3rem] mt-[-2rem] text-shadow-xl">{historySubtitle}</p>
+  )}
  
  </div>
  <div class="relative z-0">
@@ -118,6 +125,7 @@ const fallbackImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAsse
               >
                 {item.text}
               </p>
+              {item.image && (
               <div 
                 class="py-8 max-w-[250px] md:max-w-[500px] mx-auto animate-float"
                 style={`animation-delay: ${index * 0.6}s`}
@@ -125,10 +133,11 @@ const fallbackImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAsse
                 <LazyImage 
                   class="timeline-image rounded-2xl transform rotate-2 w-full animate-fade-in-scale" 
                   src={item.image} 
-                  alt={item.year}
+                  alt=""
                   transition:name={`timeline-image-${index}`}
                 />
               </div>
+              )}
             </div>
           </div>
 

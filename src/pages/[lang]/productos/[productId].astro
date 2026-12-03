@@ -1,7 +1,7 @@
 ---
 import { resolveStaticPath } from '../../../utils/staticPaths';
 // src/pages/[lang]/productos/[productId].astro
-import { t, setLocale, type Locale } from '../../../i18n/i18n';
+import { setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import ProductDetail from '../../../views/Products/Detail/index.astro';
 import { getCmsProducts, mediaUrl } from '../../../services/api/content';
@@ -19,6 +19,7 @@ export async function getStaticPaths() {
     color_button: item.colorButton,
     text_color: item.textColor,
     background_image: item.backgroundImage,
+    crunchImage: mediaUrl(item.crunchImage),
   }));
   return products.map((product) => ({
     params: { lang: locale, productId: product.slug || product.id },
@@ -34,7 +35,6 @@ if (!staticPath) {
 const { product, allProducts, currentLang } = staticPath.props;
 const { lang } = Astro.params;
 
-// Establecer el idioma para las traducciones
 setLocale(lang as Locale);
 ---
 

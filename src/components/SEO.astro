@@ -1,5 +1,5 @@
 ---
-import { t, type Locale } from '../i18n/i18n';
+import { tOptional, type Locale } from '../i18n/i18n';
 import config from '../i18n/config';
 
 export interface Props {
@@ -12,20 +12,15 @@ export interface Props {
 
 const { currentLang, title, description, canonicalUrl, imageUrl } = Astro.props;
 
-// Get translations for meta tags
-const meta = t('meta', { namespace: 'common', locale: currentLang }) as any;
-const socialMedia = t('social_media', { namespace: 'common', locale: currentLang }) as any;
-
-// Default values
-const pageTitle = title || meta.home.title;
-const pageDescription = description || meta.home.description;
+const pageTitle = title || tOptional<string>('home.meta.title', '', { locale: currentLang });
+const pageDescription = description || tOptional<string>('home.meta.description', '', { locale: currentLang });
 const pageImage = imageUrl || 'https://www.cappysnacks.com/logo.png';
 const pageUrl = canonicalUrl || `https://www.cappysnacks.com/${currentLang}/`;
 
-// Social media URLs
-const facebookUrl = socialMedia?.facebook?.url || '';
-const instagramUrl = socialMedia?.instagram?.url || '';
-const twitterUrl = socialMedia?.twitter?.url || '';
+const facebookUrl = tOptional<string>('social_media.facebook.url', '', { locale: currentLang });
+const instagramUrl = tOptional<string>('social_media.instagram.url', '', { locale: currentLang });
+const twitterUrl = tOptional<string>('social_media.twitter.url', '', { locale: currentLang });
+const tiktokUrl = tOptional<string>('social_media.tiktok.url', '', { locale: currentLang });
 
 ---
 
@@ -51,7 +46,7 @@ const twitterUrl = socialMedia?.twitter?.url || '';
 <!-- Image Optimization -->
 <meta name="og:image:width" content="1200" />
 <meta name="og:image:height" content="630" />
-<meta name="og:image:alt" content="'Cappy' - ${title || 'Delicious snacks from Central America'}" />
+<meta name="og:image:alt" content={pageTitle} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
@@ -74,9 +69,9 @@ const twitterUrl = socialMedia?.twitter?.url || '';
   "url": currentLang === 'es' ? "https://www.cappysnacks.com/es/" : "https://www.cappysnacks.com/en/",
   "logo": "https://www.cappysnacks.com/logo.png",
   "sameAs": [
-    socialMedia.facebook?.url,
-    socialMedia.instagram?.url,
-    socialMedia.tiktok?.url
+    facebookUrl,
+    instagramUrl,
+    tiktokUrl
   ].filter(Boolean)
 })}></script>
 

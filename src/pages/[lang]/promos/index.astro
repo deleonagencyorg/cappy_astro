@@ -2,7 +2,8 @@
 import { resolveStaticPath } from '../../../utils/staticPaths';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import PromosView from '../../../views/Promos/index.astro';
-import { setLocale, type Locale, t } from '../../../i18n/i18n';
+import { setLocale, type Locale } from '../../../i18n/i18n';
+import { getCmsPromotionsPage } from '../../../services/api/content';
 
 export async function getStaticPaths() {
   const locales = ['es', 'en'];
@@ -22,9 +23,11 @@ const { lang } = Astro.params as { lang: Locale };
 
 setLocale(lang as Locale);
 
-const promosMeta = t('meta', { namespace: 'promos', locale: currentLang }) || {};
+const cmsPage = await getCmsPromotionsPage(currentLang);
+const title = cmsPage?.meta?.title ?? '';
+const description = cmsPage?.meta?.description ?? '';
 ---
 
-<MainLayout title={promosMeta.title} description={promosMeta.description}>
+<MainLayout title={title} description={description}>
   <PromosView currentLang={currentLang} />
 </MainLayout>

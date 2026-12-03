@@ -1,23 +1,6 @@
 // Sistema de internacionalización simple
 import type { RequestLocaleContext } from './requestContext';
 import { buildCommonTranslations } from './commonTranslations';
-import esRecipes from '../locales/es/recipes.json';
-import esNews from '../locales/es/news.json';
-import esProducts from '../locales/es/products.json';
-import esBrands from '../locales/es/brands.json';
-import esNewProducts from '../locales/es/newproducts.json';
-import esGallery from '../locales/es/gallery.json';
-import esAboutUs from '../locales/es/aboutus.json';
-import esPromos from '../locales/es/promos.json';
-import enRecipes from '../locales/en/recipes.json';
-import enNews from '../locales/en/news.json';
-import enProducts from '../locales/en/products.json';
-import enBrands from '../locales/en/brands.json';
-import enNewProducts from '../locales/en/newproducts.json';
-import enGallery from '../locales/en/gallery.json';
-import enAboutUs from '../locales/en/aboutus.json';
-import enPromos from '../locales/en/promos.json';
-
 // Tipos para las traducciones
 export type Locale = 'es' | 'en';
 export type TranslationKey = string;
@@ -29,28 +12,9 @@ declare global {
   }
 }
 
-// Estructura de traducciones
-const translations = {
-  es: {
-    recipes: esRecipes,
-    news: esNews,
-    products: esProducts,
-    brands: esBrands,
-    newproducts: esNewProducts,
-    gallery: esGallery,
-    aboutus: esAboutUs,
-    promos: esPromos
-  },
-  en: {
-    recipes: enRecipes,
-    news: enNews,
-    products: enProducts,
-    brands: enBrands,
-    newproducts: enNewProducts,
-    gallery: enGallery,
-    aboutus: enAboutUs,
-    promos: enPromos
-  }
+const translations: Record<Locale, Record<string, unknown>> = {
+  es: {},
+  en: {},
 };
 
 // Almacena el idioma actual (por defecto español)
@@ -87,6 +51,10 @@ export function t(key: TranslationKey, options?: { locale?: Locale, namespace?: 
     let result: unknown = namespace === 'common'
       ? buildCommonTranslations(getCurrentCommonTexts(locale))
       : (translations[locale] as Record<string, unknown>)[namespace];
+
+    if (namespace !== 'common' && (result == null || typeof result !== 'object')) {
+      return !key ? {} : '';
+    }
     
     // Si la clave está vacía, devolver todo el namespace
     if (!key || key === '') {

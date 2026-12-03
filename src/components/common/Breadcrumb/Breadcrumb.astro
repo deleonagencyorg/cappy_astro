@@ -1,7 +1,6 @@
 ---
 // Breadcrumb.astro - Component for showing navigation breadcrumbs
-import { t, getLocale } from '../../../i18n/i18n';
-import type { Locale } from '../../../i18n/i18n';
+import { getLocale, type Locale } from '../../../i18n/i18n';
 import './styles.css';
 
 // Props for the component
@@ -57,16 +56,8 @@ const segments = cleanPath ? cleanPath.split('/') : [];
 // Get section name (first segment)
 const section = segments.length > 0 ? segments[0] : '';
 
-// Get section title from translations - use the locale from the URL path
-let sectionTitle = '';
-if (section) {
-  sectionTitle = t('title', { namespace: section, locale: pathLocale });
-  
-  // If still not found, use the section name with capitalization
-  if (sectionTitle === 'title') {
-    sectionTitle = section.charAt(0).toUpperCase() + section.slice(1);
-  }
-}
+
+const sectionTitle = section ? section.charAt(0).toUpperCase() + section.slice(1) : '';
 
 // FIX 1: Home URL now includes the locale
 const homeUrl = `/${pathLocale}/`;

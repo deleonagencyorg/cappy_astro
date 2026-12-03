@@ -7,6 +7,7 @@ interface Item {
   slug: string;
   title: string;
   image?: string;
+  imageMobile?: string;
   published_date?: string;
   category?: string;
 }
@@ -52,7 +53,7 @@ const noContent = currentLang === 'es' ? 'No hay contenido disponible' : 'No con
 
 <script>
   // @ts-check
-  /** @typedef {{id:string, slug:string, title:string, image?:string, published_date?:string, category?:string}} Item */
+  /** @typedef {{id:string, slug:string, title:string, image?:string, imageMobile?:string, published_date?:string, category?:string}} Item */
 
   (function(){
     const root = document.currentScript?.closest('[data-news-carousel]');
@@ -115,7 +116,7 @@ const noContent = currentLang === 'es' ? 'No hay contenido disponible' : 'No con
             ${group.map((item) => `
               <div class=\"news-card\" data-category=\"${(item.category||'other').toLowerCase()}\">\
                 <a href=\"/${lang}/blog/${item.slug||item.id}\" class=\"block group relative overflow-hidden rounded-[1rem]\" style=\"aspect-ratio: 9/16;\">\
-                  <img src=\"${item.image || '/images/blog/placeholder.jpg'}\" alt=\"${item.title}\" class=\"absolute inset-0 w-full h-full object-cover transform transition-transform duration-500 ease-out group-hover:scale-105\" loading=\"lazy\" />\
+                  ${(() => { const src = window.matchMedia('(max-width: 767px)').matches ? (item.imageMobile || item.image) : item.image; return src ? `<img src=\"${src}\" alt=\"${item.title}\" class=\"absolute inset-0 w-full h-full object-cover transform transition-transform duration-500 ease-out group-hover:scale-105\" loading=\"lazy\" />` : ''; })()}\
                   <div class=\"blog-card__overlay absolute inset-x-0 bottom-0 z-[1] pointer-events-none\"></div>\
                   <!-- Contenido inferior -->\
                   <div class=\"absolute inset-x-0 bottom-0 p-3 z-10 flex flex-col gap-2\">\

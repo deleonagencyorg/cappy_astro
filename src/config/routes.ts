@@ -32,15 +32,11 @@ export const routesConfig: RouteConfig[] = [
     contentComponent: '@/views/Products/index.astro',
   },
   {
-    id: 'brands',
-    slugs: { es: 'marcas', en: 'brands' },
-    contentComponent: '@/views/Brands/index.astro',
-  },
-  {
     id: 'yummiesone',
     slugs: { es: 'yummiesone', en: 'yummiesone' },
     contentComponent: '@/views/YummiesOne/index.astro',
   },
+
   {
     id: 'about_us',
     slugs: { es: 'nosotros', en: 'about-us' },

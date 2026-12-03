@@ -20,11 +20,13 @@ export async function getStaticPaths() {
       title: item.title,
       summary: item.excerpt || item.subtitle || '',
       image: mediaUrl(item.image),
+      imageMobile: mediaUrl(item.imageMobile) || mediaUrl(item.image),
       content: item.content || '',
       author: item.author || '',
       published_date: item.publishedAt || item.createdAt || '',
       tags: item.tags || [],
       gallery: item.gallery || [],
+      galleryMobile: item.galleryMobile || [],
     }));
     
     // Para cada entrada de blog, crear una ruta

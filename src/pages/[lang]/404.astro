@@ -2,6 +2,7 @@
 import { resolveStaticPath } from '../../utils/staticPaths';
 import MainLayout from '../../layouts/MainLayout.astro';
 import LazyImage from '../../components/common/LazyImage.astro';
+import { getCmsProducts } from '../../services/api/content';
 import { setLocale, t, type Locale } from '../../i18n/i18n';
 import { getRouteById } from '../../config/routes';
 
@@ -28,8 +29,11 @@ const productsRoute = getRouteById('products');
 const productsPath = productsRoute ? `/${lang}/${productsRoute.slugs[lang]}` : homePath;
 const productDetailBasePath = productsPath;
 
-const products = t('items', { namespace: 'products', locale: lang }) || [];
-const productsArray = Array.isArray(products) ? products : [];
+const products = (await getCmsProducts(lang)) ?? [];
+const productsArray = (Array.isArray(products) ? products : []).map((p) => ({
+  ...p,
+  id: p.slug || p.id,
+}));
 const fallbackProducts = productsArray.slice(0, 3);
 
 const pageTitle = isEs ? '404 - Página no encontrada' : '404 - Page not found';

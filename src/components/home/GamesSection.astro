@@ -27,11 +27,13 @@ const {
     ]
   },
   ctaText = "Jugar ahora mismo",
-  ctaUrl = "https://yummiespromociones.com/cappy-game/"
+  ctaUrl = '',
 } = Astro.props;
 
-const currentLang = Astro.url.pathname.split('/')[1] === 'es' ? 'es' : 'en';
-const parts = title.split(/(cappy)/i);
+const gameImage = games[0]?.image || '';
+const gameUrl = games[0]?.url || ctaUrl || '';
+const sectionTitle = title || games[0]?.title || '';
+const parts = sectionTitle.split(/(cappy)/i);
 ---
 
 <section class="w-full bg-yellow py-12 md:py-16">
@@ -40,15 +42,15 @@ const parts = title.split(/(cappy)/i);
       
       <!-- Columna izquierda: Imagen del gameboy con carousel -->
        <div class="relative flex justify-center">
+        {gameImage && (
         <div class="gameboy-container gameboy-floating">
-          <!-- Imagen del gameboy -->
           <LazyImage 
-            src="https://snack.yummiespromociones.com/SnacksyummiesAssets/game.webp" 
-            alt="Gameboy Cappy"
+            src={gameImage} 
+            alt={sectionTitle || 'Cappy'}
             class="gameboy-image"
           />
-          
         </div>
+        )}
       </div>
 
 <style>
@@ -69,6 +71,7 @@ const parts = title.split(/(cappy)/i);
 
       <!-- Columna derecha: Textos e información -->
       <div class="space-y-6">
+        {sectionTitle && (
         <h2 class="text-4xl md:text-5xl lg:text-6xl font-black leading-tight text-blue uppercase">
           {parts.map((part) =>
             part.toLowerCase() === 'cappy' ? (
@@ -82,11 +85,14 @@ const parts = title.split(/(cappy)/i);
             )
           )}
         </h2>
+        )}
         
         <div class="space-y-4">
+          {howToPlay.title && (
           <h3 class="text-xl md:text-2xl font-bold text-blue">
             {howToPlay.title}
           </h3>
+          )}
           
           <ul class="space-y-2">
             {howToPlay.steps.map((step) => (
@@ -98,10 +104,11 @@ const parts = title.split(/(cappy)/i);
           </ul>
         </div>
         
+        {gameUrl && ctaText && (
         <div class="pt-4">
           <a
             id="game-cta-button"
-            href={games[0]?.url || ctaUrl}
+            href={gameUrl}
             class="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-blue text-white font-semibold text-sm md:text-base shadow-md hover:shadow-lg transition-all duration-200"
             data-games={JSON.stringify(games.map(g => ({ url: g.url, title: g.title })))}
           >
@@ -111,6 +118,7 @@ const parts = title.split(/(cappy)/i);
             {ctaText}
           </a>
         </div>
+        )}
       </div>
       
     </div>
