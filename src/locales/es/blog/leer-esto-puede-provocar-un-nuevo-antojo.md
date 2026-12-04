@@ -3,7 +3,7 @@ id: "leer-esto-puede-provocar-un-nuevo-antojo"
 slug: "leer-esto-puede-provocar-un-nuevo-antojo"
 title: "ADVERTENCIA: LEER ESTO PUEDE PROVOCARTE UN NUEVO ANTOJO..."
 banner: "https://snack.yummiespromociones.com/SnacksyummiesAssets/CAPPY-PALITOS-CHILE-TOREADO_BANNER-HOME.webp"
-preview: "https://snack.yummiespromociones.com/SnacksyummiesAssets/CAPPY-PALITOS-CHILE-TOREADO_PREVIEW.webp"
+preview: "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cappy1-1.webp"
 published_date: "2026-12-03"
 category: "comunidad"
 tags: ["comunidad"]
