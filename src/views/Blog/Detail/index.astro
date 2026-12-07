@@ -41,6 +41,15 @@ interface Props {
 
 const { blogPost, currentLang, allBlogPosts = [], isLoading = false } = Astro.props;
 
+const titleLines = (blogPost.title || '')
+  .split(/\\n|\r?\n/)
+  .map((line) => line.trim())
+  .filter((line) => line.length > 0);
+
+const titleHtml = titleLines
+  .map((line) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+  .join('<br>');
+
 // Filter out the current blog post and get up to 4 suggested posts
 const suggestedPosts = allBlogPosts
   .filter(post => post.id !== blogPost.id)
@@ -142,9 +151,8 @@ const showBlogContent = hasVisibleBlogContent(blogContentHtml);
             <h1
               class="font-title text-4xl md:text-5xl font-bold text-blue mb-4 text-center"
               transition:name={`blog-title-${blogPost.id}`}
-            >
-              {blogPost.title}
-            </h1>
+              set:html={titleHtml}
+            />
           </div>
         </div>
 
