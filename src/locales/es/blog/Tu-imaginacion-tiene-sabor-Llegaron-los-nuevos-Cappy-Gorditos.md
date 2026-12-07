@@ -1,7 +1,7 @@
 ---
 id: "Tu-imaginacion-tiene-sabor-Llegaron-los-nuevos-Cappy-Gorditos"
 slug: "Tu-imaginacion-tiene-sabor-Llegaron-los-nuevos-Cappy-Gorditos"
-title: "Tu imaginación tiene sabor: ¡Llegaron los nuevos Cappy Gorditos!​"
+title: "Tu imaginación tiene sabor:\n ¡Llegaron los nuevos Cappy Gorditos!​"
 banner: "https://snack.yummiespromociones.com/SnacksyummiesAssets/CAPPY-Gorditos-Hamburguesa-Banners-1922x735.webp"
 preview: "https://snack.yummiespromociones.com/SnacksyummiesAssets/CAPPY-GorditosHamburguesa_Banners-761x1300.webp"
 published_date: "2026-12-03"
