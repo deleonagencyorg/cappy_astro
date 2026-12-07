@@ -20,4 +20,3 @@ Así es, todo ese sabor que se te antoja cuando piensas en una hamburguesa ahora
 ¿Se te antojó una hamburguesa? Ya sabes qué hacer.​
 
 Cappy Gorditos sabor Hamburguesa. Tu imaginación tiene sabor con Cappy.​
-*Antes de continuar, debemos informarte sobre algunos posibles efectos de esta lectura.*
