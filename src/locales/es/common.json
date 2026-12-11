@@ -34,7 +34,7 @@
     }
   },
   "social_media": {
-   "facebook": {
+    "facebook": {
       "name": "Facebook",
       "url": "https://www.facebook.com/cappylatam",
       "alt": "Facebook de Cappy",
@@ -66,6 +66,18 @@
     "slidermask": "https://snack.yummiespromociones.com/snacksyummies/BGHeader_1_.webp",
     "slidermaskmobile": "https://snack.yummiespromociones.com/snacksyummies/bg-front-mobile_1_.webp",
     "slider": [
+      {
+        "id": "slide-gorditos-hamburguesa",
+        "type": "image",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-gorditos-hambuerguesa3.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-gorditos-hambuerguesa-mobile2.webp"
+      },
+      {
+        "id": "slide-palitos-chile-toreado",
+        "type": "image",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile-toreado3.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile-toreado-mobile2.webp"
+      },
       {
         "id": "slide1",
         "type": "html",
@@ -119,7 +131,6 @@
       "text": "Contacto",
       "href": "/es/contacto"
     }
-   
   ],
   "cappy_modal": {
     "openLabel": "Abrir información de Cappy",
@@ -164,27 +175,27 @@
       "buttonText": "Registrarme",
       "buttonUrl": "https://backtoschool.yummiespromociones.com"
     },
-    "newsletter":{
-      "placeholder":"tucorreo@email.com",
-      "buttonText":"Suscribirse"
+    "newsletter": {
+      "placeholder": "tucorreo@email.com",
+      "buttonText": "Suscribirse"
     },
-    "socialmedia":{
-      "title":"Síguenos",
-      "tagtitle":"en redes",
-      "description":"Síguenos en nuestras redes sociales - Cappy",
-      "newsletter":"Entérate de las noticias y promociones",
-      "instagramLinks":[
+    "socialmedia": {
+      "title": "Síguenos",
+      "tagtitle": "en redes",
+      "description": "Síguenos en nuestras redes sociales - Cappy",
+      "newsletter": "Entérate de las noticias y promociones",
+      "instagramLinks": [
         {
-          "url":"https://www.instagram.com/reel/DNT6raEoqzD/?igsh=MXJsdmh4YWxpMGZseA=="
+          "url": "https://www.instagram.com/reel/DNT6raEoqzD/?igsh=MXJsdmh4YWxpMGZseA=="
         },
         {
-          "url":"https://www.instagram.com/reel/DNL-gGZOW09/?igsh=MTY4eDVzazc5YTliaA=="
+          "url": "https://www.instagram.com/reel/DNL-gGZOW09/?igsh=MTY4eDVzazc5YTliaA=="
         },
         {
-          "url":"https://www.instagram.com/reel/DNHd_ltM-pc/?igsh=OWpnamQ4Y3FmN3Vz"
+          "url": "https://www.instagram.com/reel/DNHd_ltM-pc/?igsh=OWpnamQ4Y3FmN3Vz"
         },
         {
-          "url":"https://www.instagram.com/reel/DNEaatBuSfZ/?igsh=MTZuZjgzZnZ4dzg0dw=="
+          "url": "https://www.instagram.com/reel/DNEaatBuSfZ/?igsh=MTZuZjgzZnZ4dzg0dw=="
         }
       ]
     }
@@ -202,11 +213,11 @@
     "privacy_policy_text": "Política de Privacidad",
     "privacy_policy_url": "/es/politica-privacidad"
   },
-  "messagetop":[
+  "messagetop": [
     {
-      "id":"1",
-      "title":"😎 ¡Bienvenidos a Cappy! Si se te antoja un snack, estás en el lugar correcto 🎉",
-      "link":""
+      "id": "1",
+      "title": "😎 ¡Bienvenidos a Cappy! Si se te antoja un snack, estás en el lugar correcto 🎉",
+      "link": ""
     }
   ],
   "form_validation": {
