@@ -101,7 +101,29 @@
       ],
       "weight": [
         "1oz-(28g)"
-      ]
+      ],
+      "nutrition": {
+        "title": "Detalle de nutrición",
+        "serving": "",
+        "rows": [
+          { "label": "Energía", "value": "" },
+          { "label": "Energía de grasa", "value": "" },
+          { "label": "Grasa total", "value": "" },
+          { "label": "Grasa saturada", "value": "" },
+          { "label": "Grasa trans", "value": "" },
+          { "label": "Colesterol", "value": "" },
+          { "label": "Sodio", "value": "" },
+          { "label": "Carbohidratos totales", "value": "" },
+          { "label": "Fibra dietética", "value": "" },
+          { "label": "Azúcares", "value": "" },
+          { "label": "Proteínas", "value": "" },
+          { "label": "Vitamina D", "value": "" },
+          { "label": "Calcio", "value": "" },
+          { "label": "Hierro", "value": "" },
+          { "label": "Potasio", "value": "" }
+        ],
+        "disclaimer": "Los Valores de los Porcentajes Diarios están basados en una dieta de 8,378 kJ (2,000 cal). Sus Valores diarios pueden ser mayor o menor dependiendo de sus necesidades calóricas."
+      }
     },
     {
       "id": "cappy-palitos-chile-toreado",
@@ -129,7 +151,29 @@
       ],
       "weight": [
         "1oz-(28g)"
-      ]
+      ],
+      "nutrition": {
+        "title": "Detalle de nutrición",
+        "serving": "",
+        "rows": [
+          { "label": "Energía", "value": "" },
+          { "label": "Energía de grasa", "value": "" },
+          { "label": "Grasa total", "value": "" },
+          { "label": "Grasa saturada", "value": "" },
+          { "label": "Grasa trans", "value": "" },
+          { "label": "Colesterol", "value": "" },
+          { "label": "Sodio", "value": "" },
+          { "label": "Carbohidratos totales", "value": "" },
+          { "label": "Fibra dietética", "value": "" },
+          { "label": "Azúcares", "value": "" },
+          { "label": "Proteínas", "value": "" },
+          { "label": "Vitamina D", "value": "" },
+          { "label": "Calcio", "value": "" },
+          { "label": "Hierro", "value": "" },
+          { "label": "Potasio", "value": "" }
+        ],
+        "disclaimer": "Los Valores de los Porcentajes Diarios están basados en una dieta de 8,378 kJ (2,000 cal). Sus Valores diarios pueden ser mayor o menor dependiendo de sus necesidades calóricas."
+      }
     },
     { 
       "id": "cappy-explosion-de-queso",

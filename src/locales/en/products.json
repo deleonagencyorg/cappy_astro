@@ -100,7 +100,29 @@
       ],
       "weight": [
         "1oz-(28g)"
-      ]
+      ],
+      "nutrition": {
+        "title": "Nutrition details",
+        "serving": "",
+        "rows": [
+          { "label": "Energy", "value": "" },
+          { "label": "Energy from fat", "value": "" },
+          { "label": "Total fat", "value": "" },
+          { "label": "Saturated fat", "value": "" },
+          { "label": "Trans fat", "value": "" },
+          { "label": "Cholesterol", "value": "" },
+          { "label": "Sodium", "value": "" },
+          { "label": "Total carbohydrates", "value": "" },
+          { "label": "Dietary fiber", "value": "" },
+          { "label": "Sugars", "value": "" },
+          { "label": "Protein", "value": "" },
+          { "label": "Vitamin D", "value": "" },
+          { "label": "Calcium", "value": "" },
+          { "label": "Iron", "value": "" },
+          { "label": "Potassium", "value": "" }
+        ],
+        "disclaimer": "Percent Daily Values are based on a 2,000 calorie diet. Your daily values may be higher or lower depending on your calorie needs."
+      }
     },
     {
       "id": "cappy-palitos-chile-toreado",
@@ -128,7 +150,29 @@
       ],
       "weight": [
         "1oz-(28g)"
-      ]
+      ],
+      "nutrition": {
+        "title": "Nutrition details",
+        "serving": "",
+        "rows": [
+          { "label": "Energy", "value": "" },
+          { "label": "Energy from fat", "value": "" },
+          { "label": "Total fat", "value": "" },
+          { "label": "Saturated fat", "value": "" },
+          { "label": "Trans fat", "value": "" },
+          { "label": "Cholesterol", "value": "" },
+          { "label": "Sodium", "value": "" },
+          { "label": "Total carbohydrates", "value": "" },
+          { "label": "Dietary fiber", "value": "" },
+          { "label": "Sugars", "value": "" },
+          { "label": "Protein", "value": "" },
+          { "label": "Vitamin D", "value": "" },
+          { "label": "Calcium", "value": "" },
+          { "label": "Iron", "value": "" },
+          { "label": "Potassium", "value": "" }
+        ],
+        "disclaimer": "Percent Daily Values are based on a 2,000 calorie diet. Your daily values may be higher or lower depending on your calorie needs."
+      }
     },
     { 
       "id": "cappy-explosion-de-queso",
