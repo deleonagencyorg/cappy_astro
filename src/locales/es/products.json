@@ -75,6 +75,62 @@
     }
   },
   "items": [
+    {
+      "id": "cappy-hamburguesa",
+      "slug": "cappy-hamburguesa",
+      "name": "Cappy Hamburguesa",
+      "isNew": true,
+      "category": "gorditos",
+      "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-hamburguesa.webp",
+      "imageMobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-hamburguesa.webp",
+      "crunch": {
+        "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cappy.webp"
+      },
+      "background_color": "#FE5A00",
+      "header_text_color": "#FFFFFF",
+      "color_button": "#FE5A00",
+      "text_color": "#FFFFFF",
+      "description": "Extruido de maíz con sabor a hamburguesa",
+      "available": "https://snack.yummiespromociones.com/taqueritos/banderas.webp",
+      "background_image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-p-orange.webp",
+      "sizes": [
+        {
+          "value": "150",
+          "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-hamburguesa.webp"
+        }
+      ],
+      "weight": [
+        "1oz-(28g)"
+      ]
+    },
+    {
+      "id": "cappy-palitos-chile-toreado",
+      "slug": "cappy-palitos-chile-toreado",
+      "name": "Cappy Palitos Chile Toreado",
+      "isNew": true,
+      "category": "palitos_de_papa",
+      "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile.webp",
+      "imageMobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile.webp",
+      "crunch": {
+        "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos.webp"
+      },
+      "background_color": "#004AB2",
+      "header_text_color": "#FFFFFF",
+      "color_button": "#004AB2",
+      "text_color": "#FFFFFF",
+      "description": "Palitos de papa a la francesa con sabor a chiles toreados",
+      "available": "https://snack.yummiespromociones.com/taqueritos/banderas.webp",
+      "background_image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-p-green.webp",
+      "sizes": [
+        {
+          "value": "150",
+          "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile.webp"
+        }
+      ],
+      "weight": [
+        "1oz-(28g)"
+      ]
+    },
     { 
       "id": "cappy-explosion-de-queso",
       "slug": "cappy-explosion-de-queso",

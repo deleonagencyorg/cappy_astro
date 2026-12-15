@@ -39,6 +39,7 @@ interface Product {
   // relatedProducts es opcional ya que no existe en la estructura actual
   relatedProducts?: string[];
   weight?: string[];
+  isNew?: boolean;
 }
 
 const { currentLang, productId } = Astro.props;
@@ -78,7 +79,10 @@ const safeProduct: Product = {
   available: product.available || '',
   description: product.description || '',
   weight: Array.isArray(product.weight) ? product.weight : [],
+  isNew: Boolean(product.isNew),
 };
+
+const newLabel = currentLang === 'es' ? 'Nuevo' : 'New';
 
 // Nutrition data: prefer per-item override, fallback to generic detailPage
 const nutrition = (product as any)?.nutrition || (detailPage as any)?.nutrition || null;
@@ -119,6 +123,11 @@ if (allProductsArray.length > 1) {
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center lg:items-start">
         <div class="w-full lg: order-1">
+          {safeProduct.isNew && (
+            <span class="pd-anim pd-anim-left pd-delay-1 inline-flex items-center mb-3 px-4 py-1.5 rounded-full bg-red text-white font-title italic font-extrabold text-sm sm:text-base uppercase tracking-wide shadow-md">
+              {newLabel}
+            </span>
+          )}
           <h1 class="pd-anim pd-anim-left pd-delay-1 text-blue font-title italic font-extrabold leading-[0.95] text-4xl sm:text-5xl md:text-6xl lg:text-7xl">
             {safeProduct.name}
           </h1>
