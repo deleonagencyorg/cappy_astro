@@ -9,18 +9,24 @@ import { getCmsProducts, mediaUrl } from '../../../services/api/content';
 export async function getStaticPaths() {
   const locale: Locale = 'en';
   const cmsProducts = await getCmsProducts(locale);
-  const products = (cmsProducts ?? []).map((item) => ({
-    ...item,
-    id: item.slug || item.id,
-    slug: item.slug || item.id,
-    image: mediaUrl(item.image),
-    background_color: item.backgroundColor,
-    header_text_color: item.headerTextColor,
-    color_button: item.colorButton,
-    text_color: item.textColor,
-    background_image: item.backgroundImage,
-    crunchImage: mediaUrl(item.crunchImage),
-  }));
+  const spanishCrunch = new Map(
+    ((await getCmsProducts('es')) ?? []).map((item) => [item.slug || item.id, mediaUrl(item.crunchImage)]),
+  );
+  const products = (cmsProducts ?? []).map((item) => {
+    const slug = item.slug || item.id;
+    return {
+      ...item,
+      id: slug,
+      slug,
+      image: mediaUrl(item.image),
+      background_color: item.backgroundColor,
+      header_text_color: item.headerTextColor,
+      color_button: item.colorButton,
+      text_color: item.textColor,
+      background_image: mediaUrl(item.backgroundImage),
+      crunchImage: mediaUrl(item.crunchImage) || spanishCrunch.get(slug) || '',
+    };
+  });
   return products.map((product) => ({
     params: { lang: locale, productId: product.slug || product.id },
     props: { product, allProducts: products, currentLang: locale },

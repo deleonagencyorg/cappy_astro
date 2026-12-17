@@ -45,6 +45,15 @@ interface Props {
 
 const { blogPost, currentLang, allBlogPosts = [], isLoading = false } = Astro.props;
 
+const titleLines = (blogPost.title || '')
+  .split(/\\n|\r?\n/)
+  .map((line) => line.trim())
+  .filter((line) => line.length > 0);
+
+const titleHtml = titleLines
+  .map((line) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+  .join('<br>');
+
 // Filter out the current blog post and get up to 4 suggested posts
 const suggestedPosts = allBlogPosts
   .filter(post => post.id !== blogPost.id)
@@ -91,12 +100,10 @@ function imageItems(urls: string[]): MediaItem[] {
   }));
 }
 
-const desktopUrls = blogPost.gallery?.length ? blogPost.gallery : [blogPost.image].filter(Boolean);
-const mobileUrls = blogPost.galleryMobile?.length
-  ? blogPost.galleryMobile
-  : blogPost.gallery?.length
-    ? blogPost.gallery
-    : [blogPost.imageMobile || blogPost.image].filter(Boolean);
+const desktopUrls = (blogPost.gallery || []).filter(Boolean);
+const mobileUrls = (
+  blogPost.galleryMobile?.length ? blogPost.galleryMobile : blogPost.gallery || []
+).filter(Boolean);
 const desktopMedia = [...imageItems(desktopUrls), ...videoItems];
 const mobileMedia = [...imageItems(mobileUrls), ...videoItems];
 
@@ -117,19 +124,20 @@ const blogContentHtml = rawBlogContent
   : '';
 
 const showBlogContent = hasVisibleBlogContent(blogContentHtml);
+const bannerSrc = (blogPost.banner || blogPost.image || '').trim();
 ---
 
 <div class="bg-primary pb-0 overflow-hidden">
   {/* Banner solo si existe banner */}
-  {blogPost.banner && (
+  {bannerSrc && (
     <div
       class="relative w-full overflow-hidden py-4 bg-yellow"
       data-animate="bounce"
       data-animate-delay="0"
     >
       <div class="w-[90%] mx-auto overflow-hidden shadow-xl rounded-2xl">
-        <LazyImage
-          src={blogPost.banner}
+        <img
+          src={bannerSrc}
           alt={blogPost.title || 'Cappy'}
           class="w-full h-auto object-cover block"
           loading="eager"
@@ -149,9 +157,8 @@ const showBlogContent = hasVisibleBlogContent(blogContentHtml);
             <h1
               class="font-title text-4xl md:text-5xl font-bold text-blue mb-4 text-center"
               transition:name={`blog-title-${blogPost.id}`}
-            >
-              {blogPost.title}
-            </h1>
+              set:html={titleHtml}
+            />
           </div>
         </div>
 
@@ -201,8 +208,8 @@ const showBlogContent = hasVisibleBlogContent(blogContentHtml);
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mx-auto max-w-7xl">
               {suggestedPosts.map((post) => (
                 <BlogCard
-                  image={post.preview}
-                  imageMobile={post.imageMobile}
+                  image={post.preview || post.image}
+                  imageMobile={post.preview || post.imageMobile || post.image}
                   title={post.title}
                   id={post.id}
                   slug={post.slug || post.id}

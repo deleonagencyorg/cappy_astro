@@ -16,7 +16,7 @@ export async function getStaticPaths() {
         slug: item.slug || item.id,
         title: item.title,
         summary: item.excerpt || item.subtitle || '',
-        preview: item.image || '',
+        preview: mediaUrl(item.previewImage),
         image: mediaUrl(item.image),
         imageMobile: mediaUrl(item.imageMobile) || mediaUrl(item.image),
         galleryMobile: item.galleryMobile || [],

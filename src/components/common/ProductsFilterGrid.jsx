@@ -31,6 +31,7 @@ export default function ProductsFilterGrid({
   }, [normalizedProducts, activeCategory]);
 
   const productBasePath = currentLang === 'es' ? 'productos' : 'products';
+  const newLabel = currentLang === 'es' ? 'Nuevo' : 'New';
 
   return (
     <div className="w-full">
@@ -68,7 +69,12 @@ export default function ProductsFilterGrid({
               href={href}
               className="group block"
             >
-              <div className="w-full flex items-center justify-center">
+              <div className="relative w-full flex items-center justify-center">
+                {product.isNew && (
+                  <span className="absolute top-2 right-2 z-10 inline-flex items-center px-3 py-1 rounded-full bg-red text-white font-title italic font-extrabold text-xs sm:text-sm uppercase tracking-wide shadow-md">
+                    {newLabel}
+                  </span>
+                )}
                 <img
                   src={product.image}
                   alt={product.name}
