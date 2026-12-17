@@ -82,7 +82,7 @@ export interface CmsProduct {
   description?: string;
   available?: string;
   backgroundImage?: string;
-  crunchImage?: string;
+  crunchImage?: string | CmsMedia | null;
   isNew?: boolean;
   nameDescription?: string;
   secondColorButton?: string;
@@ -135,8 +135,9 @@ export interface CmsNews {
   title: string;
   slug: string;
   subtitle?: string;
-  image?: string;
-  imageMobile?: string;
+  image?: string | CmsMedia | null;
+  imageMobile?: string | CmsMedia | null;
+  previewImage?: string | CmsMedia | null;
   gallery?: string[];
   galleryMobile?: string[];
   content?: string;
@@ -396,7 +397,8 @@ export function getCmsNews(locale = 'es'): Promise<CmsNews[] | null> {
     reportFailure('news', error);
     return Promise.resolve(null);
   }
-  return getCollection<CmsNews>('v1/news', params, 'news').then(
+  const cacheTtlMs = import.meta.env.DEV ? 0 : Number.POSITIVE_INFINITY;
+  return getCollection<CmsNews>('v1/news', params, 'news', 25, cacheTtlMs).then(
     (items) => items?.filter((item) => item.isPublished !== false) ?? items,
   );
 }

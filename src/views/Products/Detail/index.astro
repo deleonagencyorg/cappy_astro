@@ -25,6 +25,7 @@ interface Product {
   relatedProducts?: string[];
   weight?: string[];
   crunchImage?: string;
+  isNew?: boolean;
 }
 
 const {
@@ -55,6 +56,7 @@ const safeProduct: Product = {
   description: product.description || '',
   weight: Array.isArray(product.weight) ? product.weight : [],
   crunchImage: product.crunchImage || '',
+  isNew: Boolean(product.isNew),
 };
 
 
@@ -72,14 +74,32 @@ const showCrunch = Boolean(crunchTitle || crunchDescription || crunchImage);
 const showDoubts = Boolean(doubtsTitle || doubtsDescription || doubtsButtonText || doubtsImage);
 
 
-const rawNutrition = (product as any)?.nutrition ?? null;
+function plainText(value: unknown): string {
+  return String(value ?? '').replace(/\u00a0/g, ' ').trim();
+}
+
+const rawNutrition = (product as { nutrition?: { title?: string; serving?: string; rows?: Array<{ label?: string; value?: string }>; disclaimer?: string } })?.nutrition ?? null;
+const nutritionRows = Array.isArray(rawNutrition?.rows)
+  ? rawNutrition.rows
+      .map((row: { label?: string; value?: string }) => ({
+        label: plainText(row?.label),
+        value: plainText(row?.value),
+      }))
+      .filter((row: { label: string; value: string }) => row.label || row.value)
+  : [];
+const nutritionDisclaimer = plainText(rawNutrition?.disclaimer);
 const nutrition =
   rawNutrition &&
-  (String(rawNutrition.title || '').trim() ||
-    String(rawNutrition.serving || '').trim() ||
-    (Array.isArray(rawNutrition.rows) && rawNutrition.rows.length > 0))
-    ? rawNutrition
+  (plainText(rawNutrition.title) || plainText(rawNutrition.serving) || nutritionRows.length > 0 || nutritionDisclaimer)
+    ? {
+        title: plainText(rawNutrition.title),
+        serving: plainText(rawNutrition.serving),
+        rows: nutritionRows,
+        disclaimer: nutritionDisclaimer,
+      }
     : null;
+
+const newLabel = currentLang === 'es' ? 'Nuevo' : 'New';
 
 // Obtener todos los productos como un array
 const productsData = suppliedProducts ?? [];
@@ -101,6 +121,11 @@ if (allProductsArray.length > 1) {
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center lg:items-start">
         <div class="w-full lg: order-1">
+          {safeProduct.isNew && (
+            <span class="pd-anim pd-anim-left pd-delay-1 inline-flex items-center mb-3 px-4 py-1.5 rounded-full bg-red text-white font-title italic font-extrabold text-sm sm:text-base uppercase tracking-wide shadow-md">
+              {newLabel}
+            </span>
+          )}
           <h1 class="pd-anim pd-anim-left pd-delay-1 text-blue font-title italic font-extrabold leading-[0.95] text-4xl sm:text-5xl md:text-6xl lg:text-7xl">
             {safeProduct.name}
           </h1>

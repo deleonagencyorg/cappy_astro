@@ -8,6 +8,7 @@ interface Product {
   background_image?: string;
   background_color?: string;
   text_color?: string;
+  isNew?: boolean;
 }
 
 export interface Props {
@@ -52,6 +53,7 @@ const {
 const DEFAULT_CARD_BACKGROUND_IMAGE = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/bgcardcappy.webp';
 
 const currentLang = Astro.url.pathname.split('/')[1] === 'es' ? 'es' : 'en';
+const newLabel = currentLang === 'es' ? 'Nuevo' : 'New';
 const productsItems = Array.isArray(products) ? products : [];
 const productsCount = productsItems.length;
 const PLACEHOLDER_IMAGE_URL = 'https://snack.yummiespromociones.com/snacksyummies/placeholder.webp';
@@ -109,6 +111,9 @@ import LazyImage from '../LazyImage.astro';
               class="product-card-cta"
             >
               <div class="product-card">
+                {product.isNew && (
+                  <span class="product-new-badge">{newLabel}</span>
+                )}
                 <div
                   class="product-background"
                   style={{
@@ -198,6 +203,26 @@ import LazyImage from '../LazyImage.astro';
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .product-new-badge {
+    position: absolute;
+    top: 10%;
+    right: 10%;
+    z-index: 3;
+    background-color: #FF2727;
+    color: #FFFFFF;
+    font-family: 'TroisMille Bold', 'TroisMille', serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.35em 0.75em;
+    border-radius: 9999px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
   }
 
   .product-background {

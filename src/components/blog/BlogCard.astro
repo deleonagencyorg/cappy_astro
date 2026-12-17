@@ -28,13 +28,13 @@ const {
   preview,
   textColor = 'text-blue-900',
   iconColor = 'text-blue-900',
-  hoverImage = image || preview,
+  hoverImage = preview || image,
   currentLang = getLocale(),
   published_date
 } = Astro.props;
 
-const imageSrc = image || preview || '';
-const mobileSrc = imageMobile || imageSrc;
+const imageSrc = preview || image || '';
+const mobileSrc = preview || imageMobile || imageSrc;
 
 const blogLink = `/${currentLang}/blog/${slug || id}`;
 const viewBlogText = currentLang === 'es' ? 'Leer más' : 'Read more';

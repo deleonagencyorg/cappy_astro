@@ -37,7 +37,7 @@ let allPosts: BlogPostFrontmatter[] = ((await getCmsNews(currentLang)) ?? []).ma
   slug: item.slug || item.id,
   title: item.title,
   summary: item.excerpt || item.subtitle || '',
-  preview: item.image || '',
+  preview: mediaUrl(item.previewImage),
   image: mediaUrl(item.image),
   imageMobile: mediaUrl(item.imageMobile) || mediaUrl(item.image),
   published_date: item.publishedAt || item.createdAt || '',
@@ -128,7 +128,7 @@ const restPosts = allPosts.slice(5);
                     style="aspect-ratio: 3/4;"
                   >
                     <img
-                      src={post.imageMobile || post.image}
+                      src={post.preview || post.imageMobile || post.image}
                       alt={post.title}
                       class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       loading="lazy"
@@ -155,7 +155,7 @@ const restPosts = allPosts.slice(5);
                     style="aspect-ratio: 3/4;"
                   >
                     <img
-                      src={post.image}
+                      src={post.preview || post.image}
                       alt={post.title}
                       class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       loading="lazy"
@@ -199,13 +199,13 @@ const restPosts = allPosts.slice(5);
                     class="flex items-center gap-4 rounded-[1.25rem] bg-white/20 hover:bg-white/30 transition-colors p-3"
                   >
                     <img
-                      src={post.image}
+                      src={post.preview || post.image}
                       alt={post.title}
                       class="hidden md:block w-20 h-20 object-cover rounded-[1rem] flex-shrink-0"
                       loading="lazy"
                     />
                     <img
-                      src={post.imageMobile || post.image}
+                      src={post.preview || post.imageMobile || post.image}
                       alt={post.title}
                       class="md:hidden w-20 h-20 object-cover rounded-[1rem] flex-shrink-0"
                       loading="lazy"
