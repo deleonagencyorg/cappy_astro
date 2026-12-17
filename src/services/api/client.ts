@@ -9,6 +9,8 @@ export class CmsRequestError extends Error {
   }
 }
 
+const CMS_ENVIRONMENT = cmsConfig.environment;
+
 export const cmsClient = {
   async get<T>(endpoint: string, params: CmsQueryParams = {}): Promise<T> {
     if (!cmsConfig.url || !cmsConfig.token) {
@@ -40,6 +42,12 @@ export const cmsClient = {
         headers: {
           Authorization: `Bearer ${cmsConfig.token}`,
           Accept: 'application/json',
+          ...(CMS_ENVIRONMENT
+          ? {
+              'X-CMS-Environment': CMS_ENVIRONMENT,
+              ...(cmsConfig.siteId ? { 'X-CMS-Site': cmsConfig.siteId } : {}),
+            }
+          : {}),
         },
       });
     } catch (error) {
