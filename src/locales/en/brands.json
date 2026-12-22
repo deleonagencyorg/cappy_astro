@@ -509,22 +509,6 @@
             "alt": "Cappy", 
        "products": [
                 {
-                    "id": "cappy-hamburguesa",
-                    "slug": "cappy-hamburguesa",
-                    "title": "Cappy Hamburguesa",
-                    "isNew": true,
-                    "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-hamburguesa.webp",
-                    "imageMobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-hamburguesa.webp"
-                },
-                {
-                    "id": "cappy-palitos-chile-toreado",
-                    "slug": "cappy-palitos-chile-toreado",
-                    "title": "Cappy Palitos Chile Toreado",
-                    "isNew": true,
-                    "image": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile.webp",
-                    "imageMobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy-palitos-chile.webp"
-                },
-                {
                     "id": "cappy-explosion-de-queso",
                     "slug": "cappy-explosion-de-queso",
                     "title": "Cappy Explosión de Queso",

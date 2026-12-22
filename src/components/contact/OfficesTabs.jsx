@@ -48,7 +48,7 @@ export default function OfficesTabs({ title = '', locations = {} }) {
                 allowFullScreen
                 aria-hidden="false"
                 style={{ width: '100%', height: '100%', border: 0 }}
-                title={`${active?.name || 'Office'} Map`}
+                title={active?.name ? `${active.name} Map` : ''}
               ></iframe>
             </div>
           </div>

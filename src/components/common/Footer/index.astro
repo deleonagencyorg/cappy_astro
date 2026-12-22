@@ -1,9 +1,10 @@
 ---
 // src/components/common/Footer/index.astro
-import { t, type Locale } from '../../../i18n/i18n';
+import type { Locale } from '../../../i18n/i18n';
 import './styles.css';
 import Skeleton from './Skeleton.astro';
 import LazyImage from '../LazyImage.astro';
+import { getCmsFooter, getCmsMenuItems, getCmsSocialForUi } from '../../../services/api/content';
 
 export interface Props {
   currentLang: Locale;
@@ -12,19 +13,21 @@ export interface Props {
 
 const { currentLang, loading = false } = Astro.props;
 
-const menuItems = (t('menu_items', { namespace: 'common', locale: currentLang }) || []) as any[];
-const socialMediaObj = t('social_media', { namespace: 'common', locale: currentLang });
-const socialMedia = socialMediaObj ? Object.values(socialMediaObj) : [];
-const year = new Date().getFullYear();
+const [cmsMenuItems, cmsSocialMedia, cmsFooter] = await Promise.all([
+  getCmsMenuItems(currentLang),
+  getCmsSocialForUi(currentLang),
+  getCmsFooter(currentLang),
+]);
+const menuItems = cmsMenuItems ?? [];
+const socialMedia = cmsSocialMedia ?? [];
 
-const headline = currentLang === 'es'
-  ? 'Si necesitas diversión, es Cappy'
-  : 'If you need fun, it\'s Cappy';
 
-// Imagen del león (mock). Si deseas otra URL, dime y la cambio.
+const headline = cmsFooter?.mainText || '';
+const sitemapTitle = cmsFooter?.description || '';
+const copyright = (cmsFooter?.copyright || '').replace('{year}', String(new Date().getFullYear()));
+
+
 const lionImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/cappy leon41.webp';
-
-const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
 ---
 
 {loading ? (
@@ -36,22 +39,33 @@ const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <!-- Content (first on mobile) -->
           <div class="order-1 md:order-2">
-            <h3 class="font-title text-4xl md:text-6xl font-bold text-blue leading-tight">
-              {headline}
-            </h3>
+            {headline && (
+              <h3 class="font-title text-4xl md:text-6xl font-bold text-blue leading-tight">
+                {headline}
+              </h3>
+            )}
 
+            {(sitemapTitle || menuItems.length > 0) && (
             <div class="mt-10">
-              <h4 class="font-title text-2xl font-bold text-blue mb-4">{sitemapTitle}</h4>
+              {sitemapTitle && (
+                <h4 class="font-title text-2xl font-bold text-blue mb-4">{sitemapTitle}</h4>
+              )}
               <div class="grid grid-cols-2 gap-x-8 gap-y-2">
                 {menuItems.map((item: any) => (
+                  item.href ? (
                   <a href={item.href} class="font-sans text-base hover:text-blue transition-colors">
                     {item.text}
                   </a>
+                  ) : (
+                  <span class="font-sans text-base">{item.text}</span>
+                  )
                 ))}
               </div>
             </div>
+            )}
 
             <!-- Social Media Icons -->
+            {socialMedia.length > 0 && (
             <div class="mt-8 flex items-center justify-center md:justify-start gap-4">
               {socialMedia.map((sm: any) => (
                 <a 
@@ -61,7 +75,8 @@ const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
                   title={sm.name}
                   class="hover:opacity-80 transition-opacity"
                 >
-                  <svg class="w-6 h-6 fill-[#E30613]" viewBox="0 0 24 24">
+                  {sm.iconUrl && <img src={sm.iconUrl} alt={sm.alt || sm.name} class="w-6 h-6 object-contain" loading="lazy" />}
+                  <svg class={sm.iconUrl ? 'hidden' : 'w-6 h-6 fill-[#E30613]'} viewBox="0 0 24 24">
                     {sm.name === 'Facebook' && (
                       <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                     )}
@@ -75,10 +90,13 @@ const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
                 </a>
               ))}
             </div>
+            )}
 
+            {copyright && (
             <div class="mt-10 text-center md:text-left font-sans text-sm text-black/80">
-              © {year} Cappy - {currentLang === 'es' ? 'Todos los derechos reservados' : 'All rights reserved'}
+              {copyright}
             </div>
+            )}
           </div>
 
           <!-- Lion image (last on mobile) -->
@@ -97,4 +115,3 @@ const sitemapTitle = currentLang === 'es' ? 'Mapa del sitio' : 'Sitemap';
     </div>
   </footer>
 )}
-

@@ -1,51 +1,20 @@
 // Sistema de internacionalización simple
-import esCommon from '../locales/es/common.json';
-import enCommon from '../locales/en/common.json';
-import esRecipes from '../locales/es/recipes.json';
-import esNews from '../locales/es/news.json';
-import esProducts from '../locales/es/products.json';
-import esBrands from '../locales/es/brands.json';
-import esNewProducts from '../locales/es/newproducts.json';
-import esGallery from '../locales/es/gallery.json';
-import esAboutUs from '../locales/es/aboutus.json';
-import esPromos from '../locales/es/promos.json';
-import enRecipes from '../locales/en/recipes.json';
-import enNews from '../locales/en/news.json';
-import enProducts from '../locales/en/products.json';
-import enBrands from '../locales/en/brands.json';
-import enNewProducts from '../locales/en/newproducts.json';
-import enGallery from '../locales/en/gallery.json';
-import enAboutUs from '../locales/en/aboutus.json';
-import enPromos from '../locales/en/promos.json';
-
+import type { RequestLocaleContext } from './requestContext';
+import { buildCommonTranslations } from './commonTranslations';
 // Tipos para las traducciones
 export type Locale = 'es' | 'en';
 export type TranslationKey = string;
 
-// Estructura de traducciones
-const translations = {
-  es: {
-    common: esCommon,
-    recipes: esRecipes,
-    news: esNews,
-    products: esProducts,
-    brands: esBrands,
-    newproducts: esNewProducts,
-    gallery: esGallery,
-    aboutus: esAboutUs,
-    promos: esPromos
-  },
-  en: {
-    common: enCommon,
-    recipes: enRecipes,
-    news: enNews,
-    products: enProducts,
-    brands: enBrands,
-    newproducts: enNewProducts,
-    gallery: enGallery,
-    aboutus: enAboutUs,
-    promos: enPromos
+declare global {
+  interface Window {
+    __cmsCommonTexts?: Partial<Record<Locale, Record<string, string>>>;
+    __cmsCommonLocale?: Locale;
   }
+}
+
+const translations: Record<Locale, Record<string, unknown>> = {
+  es: {},
+  en: {},
 };
 
 // Almacena el idioma actual (por defecto español)
@@ -75,12 +44,17 @@ currentLocale = detectInitialLocale();
  * @returns Texto traducido
  */
 export function t(key: TranslationKey, options?: { locale?: Locale, namespace?: string }): any {
-  const locale = options?.locale || currentLocale;
+  const locale = options?.locale || getLocale();
   const namespace = options?.namespace || 'common';
   
   try {
-    // @ts-ignore - Accedemos dinámicamente a las traducciones
-    let result = translations[locale][namespace];
+    let result: unknown = namespace === 'common'
+      ? buildCommonTranslations(getCurrentCommonTexts(locale))
+      : (translations[locale] as Record<string, unknown>)[namespace];
+
+    if (namespace !== 'common' && (result == null || typeof result !== 'object')) {
+      return !key ? {} : '';
+    }
     
     // Si la clave está vacía, devolver todo el namespace
     if (!key || key === '') {
@@ -93,9 +67,11 @@ export function t(key: TranslationKey, options?: { locale?: Locale, namespace?: 
     // Navegar por el objeto de traducciones siguiendo las claves
     for (const k of keys) {
       if (result && typeof result === 'object' && k in result) {
-        result = result[k];
+        result = Reflect.get(result, k);
       } else {
-        // Si no se encuentra la clave, devolver la clave original
+        if (namespace === 'common') {
+          throw new Error(`CMS common text is missing key '${key}' for locale '${locale}'`);
+        }
         return key;
       }
     }
@@ -108,12 +84,41 @@ export function t(key: TranslationKey, options?: { locale?: Locale, namespace?: 
       return result; // Devuelve el objeto/array directamente
     }
     
-    // Fallback si no se encuentra la clave o el resultado es inesperado
+    if (namespace === 'common') {
+      throw new Error(`CMS common text resolved to an empty value for key '${key}'`);
+    }
     return key;
   } catch (error) {
     console.error(`Translation error for key: '${key}' in namespace '${namespace}' for locale '${locale}'`, error);
+    if (namespace === 'common') throw error;
     return key;
   }
+}
+
+export function tOptional<T = any>(key: TranslationKey, fallback: T, options?: { locale?: Locale }): T {
+  const locale = options?.locale || getLocale();
+  let current: unknown = buildCommonTranslations(getCurrentCommonTexts(locale));
+  for (const part of key.split('.')) {
+    if (current && typeof current === 'object' && part in current) {
+      current = Reflect.get(current, part);
+    } else {
+      return fallback;
+    }
+  }
+  return current === undefined || current === null || current === '' ? fallback : (current as T);
+}
+
+export function getCurrentCommonTexts(locale: Locale = getLocale()): Record<string, string> {
+  if (typeof window !== 'undefined') {
+    const texts = window.__cmsCommonTexts?.[locale];
+    if (!texts) throw new Error(`CMS common texts were not loaded for locale '${locale}'`);
+    return texts;
+  }
+  const store = globalThis.__requestLocale?.getStore();
+  if (!store?.commonTexts || store.locale !== locale) {
+    throw new Error(`CMS common texts were not loaded for locale '${locale}'`);
+  }
+  return store.commonTexts;
 }
 
 /**
@@ -121,6 +126,12 @@ export function t(key: TranslationKey, options?: { locale?: Locale, namespace?: 
  * @param locale Nuevo idioma
  */
 export function setLocale(locale: Locale): void {
+  if (typeof window !== 'undefined') window.__cmsCommonLocale = locale;
+  const store = requestLocaleStore();
+  if (store) {
+    if (locale in translations) store.locale = locale;
+    return;
+  }
   if (locale in translations) {
     if (locale !== currentLocale) {
       currentLocale = locale;
@@ -139,7 +150,13 @@ export function setLocale(locale: Locale): void {
  * @returns Código de idioma actual
  */
 export function getLocale(): Locale {
-  return currentLocale;
+  return requestLocaleStore()?.locale
+    ?? (typeof window !== 'undefined' ? window.__cmsCommonLocale : undefined)
+    ?? currentLocale;
+}
+
+function requestLocaleStore(): RequestLocaleContext | undefined {
+  return globalThis.__requestLocale?.getStore();
 }
 
 // Sincronizar entre pestañas

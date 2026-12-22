@@ -1,18 +1,13 @@
 ---
 // src/views/Contact/index.astro
-import { t } from '../../i18n/i18n';
 import type { Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
-import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
 import FormContact from '../../components/contact/FormContact.astro';
 import OfficesTabs from '../../components/contact/OfficesTabs.jsx';
 
-// Import locale files statically
-import contactEs from '../../locales/es/contact.json';
-import contactEn from '../../locales/en/contact.json';
-
 // Importar estilos separados
 import './styles.css';
+import { getCmsContact } from '../../services/api/content';
 
 interface Props {
   title: string;
@@ -27,12 +22,39 @@ const { currentLang } = Astro.props;
 const langFromUrl = (Astro.url.pathname.split('/')[1] || 'es') as Locale;
 const locale: Locale = currentLang || (langFromUrl === 'en' ? 'en' : 'es');
 
-// Get contact data from locale
-const contact = locale === 'es' ? contactEs : contactEn;
+const cmsContact = await getCmsContact(locale);
+if (!cmsContact?.form?.contactReason?.label) {
+  throw new Error(`[CMS] Falta el contenido de Contacto para el idioma ${locale}`);
+}
+const contact = {
+  title: cmsContact.title || '',
+  subtitle: cmsContact.subtitle || '',
+  description: cmsContact.description || '',
+  email: cmsContact.email || '',
+  phone: cmsContact.phone || '',
+  form: {
+    title: cmsContact.form.title || '',
+    submit: cmsContact.form.submit || '',
+    contactReason: { label: '', placeholder: '', ...cmsContact.form.contactReason },
+    fullName: { label: '', placeholder: '', ...cmsContact.form.fullName },
+    email: { label: '', placeholder: '', ...cmsContact.form.email },
+    phone: { label: '', placeholder: '', ...cmsContact.form.phone },
+    message: { label: '', placeholder: '', ...cmsContact.form.message },
+  },
+  offices: {
+    title: cmsContact.offices?.title || '',
+    locations: Object.fromEntries((cmsContact.offices?.locations ?? []).map((office) => [
+      office.countryCode || office.id || '',
+      {
+        ...office,
+        tab: office.tab || office.countryCode,
+      },
+    ])),
+  },
+};
 
-// Meta information
-const title = contact.title;
-const metaDescription = contact.description;
+const title = contact.title || '';
+const metaDescription = contact.description || '';
 ---
 
 <MainLayout title={title} class="bg-primary" description={metaDescription}>
@@ -44,17 +66,21 @@ const metaDescription = contact.description;
         
         <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div class="lg:col-span-6">
+            {contact.title && (
             <h1 class="text-blue font-title font-extrabold italic leading-[0.95] text-5xl sm:text-6xl md:text-7xl whitespace-pre-line">
               {contact.title}
             </h1>
+            )}
 
+            {contact.description && (
             <p class="mt-6 text-black font-text font-semibold text-base sm:text-lg max-w-xl whitespace-pre-line">
               {contact.description}
             </p>
+            )}
           </div>
 
           <div class="lg:col-span-6">
-            <FormContact currentLang={locale} />
+            <FormContact currentLang={locale} contactData={contact} />
           </div>
         </div>
       </div>

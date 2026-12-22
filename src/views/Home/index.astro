@@ -17,93 +17,39 @@ import BlogCard from '../../components/blog/BlogCard.astro';
 import './styles.css';
 
 // i18n and Data Imports
-import { t, getLocale } from '../../i18n/i18n';
-import { InstagramEmbed } from 'react-social-media-embed';
-import { tr } from 'framer-motion/m';
+import { tOptional, getLocale } from '../../i18n/i18n';
+import { getCmsProducts, cmsBannerSlides, mediaUrl } from '../../services/api/content';
 
 
 // Props
 export interface Props {
   loading?: boolean;
+  homePage?: import('../../services/api/content').CmsPage | null;
 }
-const { loading = false } = Astro.props;
+const { loading = false, homePage = null } = Astro.props;
 
 // Language and Data Setup
 const currentLang = getLocale();
-const homeAssets = t('home', { namespace: 'common', locale: currentLang }) || {};
-const recipesAssets = t('', { namespace: 'recipes', locale: currentLang }) || {};
-const galleryAssets = t('', { namespace: 'gallery', locale: currentLang }) || {};
-const aboutAssets = t('', { namespace: 'aboutus', locale: currentLang }) || {};
-const brandsAssets = t('', { namespace: 'brands', locale: currentLang }) || {};
-const newsAssets =  t('', { namespace: 'news', locale: currentLang }) || {};
-const products = t('items', { namespace: 'products', locale: currentLang }) || [];
-const brandsList = brandsAssets.brands || [];
-const cappyBrand = brandsList.find((brand: any) => brand.id === 'cappy');
-const cappyProducts = cappyBrand?.products || [];
-const games = t('games', { namespace: 'common', locale: currentLang }) || [];
+// CMS site-texts: Página de inicio → Sección de productos (sin fallback a brands.json)
+const productsSectionTitle = tOptional<string>('home.products.title', '', { locale: currentLang });
+const productsSectionSubtitle = tOptional<string>('home.products.subtitle', '', { locale: currentLang });
+const cmsProducts = await getCmsProducts(currentLang);
+const products = (cmsProducts ?? []).map((product) => ({
+  ...product,
+  id: product.slug || product.id,
+  slug: product.slug || product.id,
+  image: mediaUrl(product.image),
+  background_color: product.backgroundColor,
+  header_text_color: product.headerTextColor,
+  color_button: product.colorButton,
+  text_color: product.textColor,
+  background_image: product.backgroundImage,
+}));
+const cappyProducts = products;
+const games = tOptional<any[]>('games', [], { locale: currentLang });
 
-const commonAssets = t('assets.slider', { namespace: 'common', locale: currentLang }) || [];
-const slides = Array.isArray(commonAssets)
-  ? commonAssets
-    .filter(asset => asset && typeof asset === 'object')
-    .map(asset => {
-      if (asset.type === 'html' && asset.html) {
-        return {
-          type: 'html' as const,
-          html: asset.html
-        };
-      } else if (asset.type === 'video') {
-        return {
-          type: 'video' as const,
-          desktop: asset.desktop,
-          mobile: asset.mobile,
-          alt: asset.alt || "Cappy",
-          title: asset.title || '',
-          subtitle: asset.description || '',
-          link: asset.url || asset.link || ''
-        };
-      } else {
-        return {
-          type: 'image' as const,
-          desktop: asset.desktop,
-          mobile: asset.mobile,
-          alt: asset.alt || "Cappy",
-          title: asset.title || '',
-          subtitle: asset.description || '',
-          link: asset.url || asset.link || ''
-        };
-      }
-    })
-  : [];
-
-// Load latest blog posts by current language from markdown
-const blogModules = import.meta.glob('../../locales/*/blog/*.md');
-let latestBlogPosts: Array<{ id: string; slug: string; title: string; image?: string; published_date?: string; }>= [];
-for (const path in blogModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const mod: any = await blogModules[path]();
-    const fm = mod.frontmatter || {};
-    if (fm && fm.id && fm.slug && fm.title) {
-      latestBlogPosts.push({
-        id: String(fm.id),
-        slug: String(fm.slug),
-        title: String(fm.title),
-        image: fm.image ? String(fm.image) : '/images/blog/placeholder.jpg',
-        published_date: fm.published_date ? String(fm.published_date) : ''
-      });
-    }
-  }
-}
-function toDate(s?: string){
-  if(!s) return 0; 
-  if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)){ const [d,m,y]=s.split('/').map(Number); return new Date(y,(m||1)-1,d||1).getTime(); }
-  const t=Date.parse(s); return isNaN(t)?0:t;
-}
-latestBlogPosts = latestBlogPosts.sort((a,b)=> toDate(b.published_date)-toDate(a.published_date)).slice(0,5);
-const noNewsText = currentLang==='es' ? 'No se encuentra novedades aún para mostrar' : 'There are no updates to show yet';
-const topNewsLabel = currentLang==='es' ? 'NOTICIAS MÁS IMPORTANTES' : 'TOP NEWS';
-const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
+const cmsSlides = cmsBannerSlides(homePage);
+const homeSlides = cmsSlides;
 
 ---
 
@@ -116,7 +62,7 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
         >
       <div class="w-[90%] mx-auto overflow-hidden shadow-xl rounded-2xl">
         <VideoCarousel
-          slides={slides}
+          slides={homeSlides}
           height="auto"
           mobileHeight="auto"
           showOverlay={true}
@@ -133,14 +79,14 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
           <div class="grid grid-cols-1 md:grid-cols-[30%_70%] gap-8 md:gap-16 items-center">
             {/* Columna de textos */}
             <div class="space-y-4 md:space-y-6">
-              {brandsAssets.home?.title && (
+              {productsSectionTitle && (
                 <h2 class="text-4xl md:text-5xl lg:text-6xl font-black leading-tight text-blue">
-                  {brandsAssets.home?.title}
+                  {productsSectionTitle}
                 </h2>
               )}
-              {brandsAssets.home?.subtitle && (
+              {productsSectionSubtitle && (
                 <h3 class="text-2xl md:text-3xl font-bold text-blue">
-                  {brandsAssets.home?.subtitle}
+                  {productsSectionSubtitle}
                 </h3>
               )}
               <div class="pt-2">
@@ -173,11 +119,12 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
     )}
 
     <!-- Sección de Juegos -->
+    {games.length > 0 && (
     <div data-animate="bounce" data-animate-delay="220">
       <GamesSection 
         games={games}
-        titleImage={currentLang === 'es' ? 'https://snack.yummiespromociones.com/SnacksyummiesAssets/logo_caapy_new.webp' : 'https://snack.yummiespromociones.com/SnacksyummiesAssets/logo_caapy_new.webp'}
         howToPlay={{
+          // howToPlay / ctaText: hardcode pre-CMS (el CMS games no trae pasos ni CTA label).
           title: currentLang === 'es' ? '¿Cómo participar?' : 'How to participate?',
           steps: currentLang === 'es' 
             ? [
@@ -192,9 +139,9 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
               ]
         }}
         ctaText={currentLang === 'es' ? 'Jugar ahora mismo' : 'Play now'}
-        ctaUrl={`/${currentLang}/${currentLang === 'es' ? 'juegos' : 'games'}`}
       />
     </div>
+    )}
     <!-- Sección de Video a Pantalla Completa -->
     <div data-animate="bounce" data-animate-delay="300">
       <FullWidthVideoSection />
