@@ -121,12 +121,12 @@ const homeSlides = cmsSlides;
     <!-- Sección de Juegos -->
     {games.length > 0 && (
     <div data-animate="bounce" data-animate-delay="220">
-      <GamesSection 
+      <GamesSection
         games={games}
         howToPlay={{
           // howToPlay / ctaText: hardcode pre-CMS (el CMS games no trae pasos ni CTA label).
           title: currentLang === 'es' ? '¿Cómo participar?' : 'How to participate?',
-          steps: currentLang === 'es' 
+          steps: currentLang === 'es'
             ? [
                 'Juega',
                 'Toma captura de tu puntaje.',

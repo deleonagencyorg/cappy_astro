@@ -11,7 +11,6 @@ export interface Props {
     steps: string[];
   };
   ctaText?: string;
-  ctaUrl?: string;
 }
 
 const {
@@ -27,13 +26,23 @@ const {
     ]
   },
   ctaText = "Jugar ahora mismo",
-  ctaUrl = '',
 } = Astro.props;
 
+function normalizeGameUrl(url: string): string {
+  const trimmed = url.trim().replace(/\\/g, '/');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('//')) return trimmed;
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+}
+
 const gameImage = games[0]?.image || '';
-const gameUrl = games[0]?.url || ctaUrl || '';
+const gameUrl = normalizeGameUrl(games[0]?.url || '');
 const sectionTitle = title || games[0]?.title || '';
 const parts = sectionTitle.split(/(cappy)/i);
+const normalizedGames = games.map((game) => ({
+  url: normalizeGameUrl(game?.url || ''),
+  title: game?.title || '',
+}));
 ---
 
 <section class="w-full bg-yellow py-12 md:py-16">
@@ -109,8 +118,10 @@ const parts = sectionTitle.split(/(cappy)/i);
           <a
             id="game-cta-button"
             href={gameUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             class="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-blue text-white font-semibold text-sm md:text-base shadow-md hover:shadow-lg transition-all duration-200"
-            data-games={JSON.stringify(games.map(g => ({ url: g.url, title: g.title })))}
+            data-games={JSON.stringify(normalizedGames)}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
