@@ -35,11 +35,31 @@ const contact = {
   form: {
     title: cmsContact.form.title || '',
     submit: cmsContact.form.submit || '',
-    contactReason: { label: '', placeholder: '', ...cmsContact.form.contactReason },
-    fullName: { label: '', placeholder: '', ...cmsContact.form.fullName },
-    email: { label: '', placeholder: '', ...cmsContact.form.email },
-    phone: { label: '', placeholder: '', ...cmsContact.form.phone },
-    message: { label: '', placeholder: '', ...cmsContact.form.message },
+    contactReason: {
+      label: cmsContact.form.contactReason.label || '',
+      placeholder: cmsContact.form.contactReason.placeholder || '',
+      required: cmsContact.form.contactReason.required ?? true,
+    },
+    fullName: {
+      label: cmsContact.form.fullName?.label || '',
+      placeholder: cmsContact.form.fullName?.placeholder || '',
+      required: cmsContact.form.fullName?.required ?? true,
+    },
+    email: {
+      label: cmsContact.form.email?.label || '',
+      placeholder: cmsContact.form.email?.placeholder || '',
+      required: cmsContact.form.email?.required ?? true,
+    },
+    phone: {
+      label: cmsContact.form.phone?.label || '',
+      placeholder: cmsContact.form.phone?.placeholder || '',
+      required: cmsContact.form.phone?.required ?? false,
+    },
+    message: {
+      label: cmsContact.form.message?.label || '',
+      placeholder: cmsContact.form.message?.placeholder || '',
+      required: cmsContact.form.message?.required ?? true,
+    },
   },
   offices: {
     title: cmsContact.offices?.title || '',
